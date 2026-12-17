@@ -1,4 +1,4 @@
-"""Git-basiertes Server-Update (KeyManager-Stil) für Telefonbuch."""
+"""Git-basiertes Server-Update für Telefonbuch (Entwickler-Kanal)."""
 
 from __future__ import annotations
 
@@ -70,7 +70,11 @@ def get_git_info(channel: str = "stable", *, fetch_remote: bool = True) -> dict[
     if rc != 0 or stdout != "true":
         return {
             "is_git_repo": False,
-            "error": "Telefonbuch läuft nicht in einem Git-Repository.",
+            "error": (
+                "Automatische Git-Updates sind hier nicht verfügbar: "
+                "Telefonbuch wurde vermutlich als Zip oder .deb installiert. "
+                "Für Release-Updates den Kanal „Release (.deb)“ nutzen."
+            ),
             "current": None,
             "target": None,
             "update_available": False,
@@ -272,7 +276,7 @@ def apply_update(
 
     status = get_git_info(channel=channel, fetch_remote=True)
     if not status["is_git_repo"]:
-        raise RuntimeError(status.get("error") or "Kein Git-Repository")
+        raise RuntimeError(status.get("error") or "Automatische Updates sind in dieser Installation nicht verfügbar.")
 
     current_data = status.get("current") or {}
     current_hash = current_data.get("hash", "")

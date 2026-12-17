@@ -29,6 +29,8 @@ temp_restore.db
 # Local / packaging noise
 offline_packages/
 node_modules/
+dist/
+*.deb
 package-lock.json
 npm-debug.log*
 

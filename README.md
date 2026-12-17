@@ -2,79 +2,65 @@
 
 Kontakte im Browser pflegen. Dieselbe SQLite-Datenbank wird als **LDAP-Verzeichnis** (Ricoh IM 350F Online-Telefonbuch, LAN-Fax) und als **vCard-Export** bereitgestellt.
 
-## Installation (Linux)
+## Installation (Ubuntu, empfohlen: .deb)
+
+1. Unter [Releases](https://github.com/AniGerm/Telefonbuch/releases) die Datei `Telefonbuch-*-amd64.deb` laden.
+2. Installieren:
+
+```bash
+sudo apt install -y ./Telefonbuch-1.0.2-amd64.deb
+# oder:
+sudo dpkg -i Telefonbuch-*-amd64.deb
+sudo apt-get install -f -y
+```
+
+3. Dienst läuft als `telefonbuch` auf Port **5001**, LDAP **389** (Fallback 3389).
+4. Update-Passwort steht in `/etc/telefonbuch.env` (`TELEFONBUCH_UPDATE_TOKEN`).
+5. Web-UI: `http://SERVER-IP:5001` — LDAP-Hilfe: `/directory`
+
+Daten liegen unter `/var/lib/telefonbuch/` (bleiben bei Updates erhalten).
+
+### Alte Zip-/Hand-Installation entfernen
+
+```bash
+sudo systemctl stop telefonbuch 2>/dev/null || true
+sudo systemctl disable telefonbuch 2>/dev/null || true
+sudo rm -f /etc/systemd/system/telefonbuch.service /etc/sudoers.d/telefonbuch
+sudo systemctl daemon-reload
+pkill -f 'Telefonbuch.*/app.py' 2>/dev/null || true
+rm -rf ~/Downloads/Telefonbuch-* /opt/telefonbuch
+# optional Backup der DB behalten:
+# cp /pfad/zur/bsnr_database.db ~/telefonbuch-backup.db
+```
+
+## Entwicklung (ohne .deb)
 
 ```bash
 python3 -m venv venv
 venv/bin/pip install -r requirements.txt
-```
-
-Optional für Port 389 ohne root:
-
-```bash
-sudo cp deploy/telefonbuch.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now telefonbuch
-```
-
-## Starten
-
-Lokal (HTTP auf 127.0.0.1:5001, LDAP trotzdem auf 0.0.0.0):
-
-```bash
 venv/bin/python app.py
 ```
 
-Netzwerk:
+Netzwerk: `./start_netzwerk_server.sh` (vorher ggf. `sed -i 's/\r$//' start_netzwerk_server.sh`).
 
-```bash
-chmod +x start_netzwerk_server.sh
-./start_netzwerk_server.sh
-```
+Optional manuell systemd: `deploy/telefonbuch.service` (Pfade anpassen).
 
-Windows: `start.bat` / `start_netzwerk_server.bat` (HTTP). LDAP ist für diesen Ubuntu-Rechner gedacht.
+## Software-Update
 
-Web-UI: http://localhost:5001  
-Kopiervorlage für den Drucker: http://localhost:5001/directory  
-vCard: http://localhost:5001/export/contacts.vcf
+Unter **Backup & Restore**:
 
-LDAP-Port 389, bei fehlender Berechtigung automatisch 3389 (so ohne systemd-Capabilities). Anonyme Suche oder Bind `cn=readonly,dc=telefonbuch,dc=lan` / Passwort `telefonbuch`. Der Drucker muss denselben Port nutzen wie auf `/directory` angezeigt.
+- Kanal **Release (.deb)**: prüft GitHub Releases, lädt `Telefonbuch-*.deb`, installiert per `pkexec` (Passwort-Dialog).
+- Kanal **Git (Entwickler)**: nur bei Git-Klon.
 
-## Funktionen
-
-- Kontakt-Suche nach Name, Kategorie, Telefon, Fax, E-Mail
-- Kontakte und Kategorien verwalten (inkl. Fax und E-Mail)
-- Backup & Restore der SQLite-Datenbank
-- LDAP für Ricoh WIM und LAN-Fax
-- vCard 3.0 Export
+Einspielen braucht das Update-Passwort (`TELEFONBUCH_UPDATE_TOKEN`).
 
 ## Ricoh IM 350F
 
 1. Telefonbuch starten, `/directory` öffnen
-2. WIM: LDAP Server programmieren (Server-IP, Port, Search Base `ou=contacts,dc=telefonbuch,dc=lan`)
-3. Auth Off oder Cleartext + Readonly-User
+2. WIM: LDAP Server (IP, Port, Search Base `ou=contacts,dc=telefonbuch,dc=lan`)
+3. Auth Off oder Cleartext + Readonly-User (`cn=readonly,dc=telefonbuch,dc=lan` / `telefonbuch`)
 4. Attribute: `cn`, `mail`, `facsimileTelephoneNumber`, `o`, `ou`
 5. Connection Test, dann **LDAP Search = On**
-
-Ohne eigenes Fax-Feld wird die Telefonnummer als `facsimileTelephoneNumber` geliefert.
-
-## Software-Update (Git, KeyManager-Stil)
-
-Voraussetzung: Deployment als Git-Clone mit `origin` (z. B. `github.com/AniGerm/Telefonbuch`).
-
-1. Token setzen, z. B. in der systemd-Unit:
-   `Environment=TELEFONBUCH_UPDATE_TOKEN=geheim`
-2. Optional passwordless Restart:
-   `sudo cp deploy/telefonbuch-sudoers /etc/sudoers.d/telefonbuch`
-3. Im Browser unter **Backup & Restore** → „Auf Updates prüfen“ / „Update einspielen“
-
-API:
-
-- `GET /api/system/update/status?channel=stable&fetch=1`
-- `POST /api/system/update/apply` mit JSON `{ "token", "channel", "target_tag?" }` oder Header `X-Update-Token`
-- `POST /api/system/restart` (ebenfalls Token)
-
-Kanäle: `stable` (neueste `v*`-Tags ohne Suffix), `prerelease`, `dev` (`origin/main`).
 
 ## Entwicklung / Pre-commit
 
@@ -85,11 +71,10 @@ venv/bin/pre-commit install --hook-type pre-push
 venv/bin/pre-commit run --all-files
 ```
 
-Harness-Core liegt als Submodule unter `harness-core/`.
+`.deb` lokal bauen: `bash scripts/build_deb.sh` → `dist/Telefonbuch-*-amd64.deb`
 
 ## Tests
 
 ```bash
 venv/bin/python -m unittest discover -s tests -q
 ```
-

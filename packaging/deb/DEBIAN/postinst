@@ -1,0 +1,59 @@
+#!/bin/bash
+set -e
+
+DATA_DIR=/var/lib/telefonbuch
+OPT_DIR=/opt/telefonbuch
+ENV_FILE=/etc/telefonbuch.env
+
+if ! getent group telefonbuch >/dev/null; then
+  addgroup --system telefonbuch
+fi
+if ! getent passwd telefonbuch >/dev/null; then
+  adduser --system --ingroup telefonbuch --home "$DATA_DIR" --shell /usr/sbin/nologin telefonbuch
+fi
+
+mkdir -p "$DATA_DIR/backups" /var/cache/telefonbuch/updates
+chown -R telefonbuch:telefonbuch "$DATA_DIR" /var/cache/telefonbuch
+chmod 750 "$DATA_DIR" /var/cache/telefonbuch
+
+if [[ ! -f "$ENV_FILE" ]]; then
+  UPDATE_TOKEN=$(python3 -c 'import secrets; print(secrets.token_urlsafe(18))')
+  cat > "$ENV_FILE" <<EOF
+TELEFONBUCH_HOST=0.0.0.0
+TELEFONBUCH_PORT=5001
+TELEFONBUCH_DEBUG=0
+TELEFONBUCH_LDAP_ENABLED=1
+TELEFONBUCH_LDAP_PORT=389
+TELEFONBUCH_LDAP_FALLBACK_PORT=3389
+TELEFONBUCH_DATA_DIR=${DATA_DIR}
+TELEFONBUCH_DATABASE=${DATA_DIR}/bsnr_database.db
+TELEFONBUCH_UPDATE_TOKEN=${UPDATE_TOKEN}
+TELEFONBUCH_SERVICE_NAME=telefonbuch
+APP_VERSION=__VERSION__
+EOF
+  chmod 640 "$ENV_FILE"
+  chown root:telefonbuch "$ENV_FILE"
+  echo "Update-Passwort (einmalig generiert) steht in ${ENV_FILE} (TELEFONBUCH_UPDATE_TOKEN)."
+fi
+
+# APP_VERSION bei Updates aktualisieren
+if grep -q '^APP_VERSION=' "$ENV_FILE" 2>/dev/null; then
+  sed -i "s/^APP_VERSION=.*/APP_VERSION=__VERSION__/" "$ENV_FILE"
+else
+  echo "APP_VERSION=__VERSION__" >> "$ENV_FILE"
+fi
+
+python3 -m venv "$OPT_DIR/venv"
+"$OPT_DIR/venv/bin/pip" install --upgrade pip
+"$OPT_DIR/venv/bin/pip" install -r "$OPT_DIR/requirements.txt"
+
+chown -R telefonbuch:telefonbuch "$OPT_DIR"
+chmod 755 /usr/lib/telefonbuch/apply-update.sh || true
+
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl daemon-reload || true
+  systemctl enable telefonbuch.service || true
+  systemctl restart telefonbuch.service || systemctl start telefonbuch.service || true
+fi
+
+exit 0

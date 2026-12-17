@@ -8,6 +8,7 @@ from flask import Flask, Response, jsonify, render_template, request, send_file
 from werkzeug.utils import secure_filename
 
 import config
+import github_deb_updates as deb_updates
 from categories import (
     category_names,
     ensure_category_schema,
@@ -580,23 +581,86 @@ def _request_update_token() -> str:
 
 @app.route("/api/system/update/status")
 def api_update_status():
+    """Standard: GitHub-.deb prüfen. channel=dev → optional Git-Stand."""
     channel = (request.args.get("channel") or "stable").strip().lower()
     fetch = (request.args.get("fetch") or "1").strip().lower() not in ("0", "false", "no")
-    info = get_git_info(channel=channel, fetch_remote=fetch)
-    info["token_configured"] = token_configured()
-    return jsonify(info)
+
+    if channel == "dev":
+        info = get_git_info(channel="dev", fetch_remote=fetch)
+        info["token_configured"] = token_configured()
+        info["mode"] = "git"
+        return jsonify(info)
+
+    if fetch:
+        deb_updates.check_for_update()
+    status = deb_updates.get_status()
+    return jsonify(
+        {
+            "mode": "deb",
+            "is_git_repo": False,
+            "packaged": status.get("packaged"),
+            "apply_helper": status.get("apply_helper"),
+            "token_configured": status.get("token_configured"),
+            "update_available": bool(status.get("available")),
+            "current": {"version": status.get("current_version")},
+            "target": (
+                {
+                    "type": "release",
+                    "tag": f"v{status.get('latest_version')}",
+                    "message": status.get("deb_name") or "",
+                }
+                if status.get("latest_version")
+                else None
+            ),
+            "phase": status.get("phase"),
+            "error": status.get("error"),
+            "repo": status.get("repo"),
+            "download_percent": status.get("download_percent"),
+            "available_channels": ["stable", "dev"],
+            "channel": "stable",
+        }
+    )
 
 
 @app.route("/api/system/update/apply", methods=["POST"])
 def api_update_apply():
     if not verify_update_token(_request_update_token()):
-        return jsonify({"success": False, "message": "Update-Token fehlt oder ist ungültig"}), 401
+        return jsonify({"success": False, "message": "Update-Passwort fehlt oder ist ungültig"}), 401
     payload = request.json or {}
     channel = (payload.get("channel") or "stable").strip().lower()
-    target_tag = (payload.get("target_tag") or "").strip() or None
+
+    if channel == "dev":
+        target_tag = (payload.get("target_tag") or "").strip() or None
+        try:
+            result = apply_update(channel="dev", target_tag=target_tag, run_schema_init=init_db)
+            return jsonify(result)
+        except Exception as exc:
+            return jsonify({"success": False, "message": str(exc)}), 500
+
     try:
-        result = apply_update(channel=channel, target_tag=target_tag, run_schema_init=init_db)
-        return jsonify(result)
+        status = deb_updates.check_for_update()
+        if not status.get("available"):
+            return jsonify(
+                {
+                    "success": False,
+                    "message": status.get("error") or "Kein neueres .deb-Release verfügbar",
+                }
+            ), 400
+        downloaded = deb_updates.download_update()
+        if downloaded.get("phase") != "downloaded":
+            return jsonify({"success": False, "message": downloaded.get("error") or "Download fehlgeschlagen"}), 500
+        installed = deb_updates.install_update()
+        if installed.get("phase") == "error":
+            return jsonify({"success": False, "message": installed.get("error") or "Install fehlgeschlagen"}), 500
+        return jsonify(
+            {
+                "success": True,
+                "mode": "deb",
+                "new_version": status.get("latest_version"),
+                "restarting": True,
+                "message": "Paket wird installiert (Passwort-Dialog möglich). Der Dienst startet danach neu.",
+            }
+        )
     except Exception as exc:
         return jsonify({"success": False, "message": str(exc)}), 500
 
@@ -604,7 +668,7 @@ def api_update_apply():
 @app.route("/api/system/restart", methods=["POST"])
 def api_system_restart():
     if not verify_update_token(_request_update_token()):
-        return jsonify({"success": False, "message": "Update-Token fehlt oder ist ungültig"}), 401
+        return jsonify({"success": False, "message": "Update-Passwort fehlt oder ist ungültig"}), 401
     trigger_delayed_service_restart(delay=0.5)
     return jsonify({"success": True, "restarting": True})
 
