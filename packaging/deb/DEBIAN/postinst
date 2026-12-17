@@ -17,7 +17,6 @@ chown -R telefonbuch:telefonbuch "$DATA_DIR" /var/cache/telefonbuch
 chmod 750 "$DATA_DIR" /var/cache/telefonbuch
 
 if [[ ! -f "$ENV_FILE" ]]; then
-  UPDATE_TOKEN=$(python3 -c 'import secrets; print(secrets.token_urlsafe(18))')
   cat > "$ENV_FILE" <<EOF
 TELEFONBUCH_HOST=0.0.0.0
 TELEFONBUCH_PORT=5001
@@ -31,13 +30,17 @@ TELEFONBUCH_BACKUP_DIR=${DATA_DIR}/backups
 TELEFONBUCH_BACKUP_KEEP=10
 TELEFONBUCH_BACKUP_INTERVAL_HOURS=24
 TELEFONBUCH_BACKUP_AUTO=1
-TELEFONBUCH_UPDATE_TOKEN=${UPDATE_TOKEN}
 TELEFONBUCH_SERVICE_NAME=telefonbuch
 APP_VERSION=__VERSION__
 EOF
   chmod 640 "$ENV_FILE"
   chown root:telefonbuch "$ENV_FILE"
-  echo "Update-Passwort (einmalig generiert) steht in ${ENV_FILE} (TELEFONBUCH_UPDATE_TOKEN)."
+fi
+
+# sudoers: nur apply-update + systemctl restart (kein Web-Token nötig)
+if [[ -f /etc/sudoers.d/telefonbuch ]]; then
+  chmod 440 /etc/sudoers.d/telefonbuch
+  chown root:root /etc/sudoers.d/telefonbuch
 fi
 
 # APP_VERSION bei Updates aktualisieren

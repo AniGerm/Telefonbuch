@@ -46,8 +46,7 @@ LDAP_CONTACTS_DN = os.environ.get("TELEFONBUCH_LDAP_CONTACTS_DN", "ou=contacts,d
 LDAP_BIND_DN = os.environ.get("TELEFONBUCH_LDAP_BIND_DN", "cn=readonly,dc=telefonbuch,dc=lan")
 LDAP_BIND_PASSWORD = os.environ.get("TELEFONBUCH_LDAP_PASSWORD", "telefonbuch")
 
-# Updates: lokales Passwort für Apply/Restart; .deb über GitHub Releases
-UPDATE_TOKEN = os.environ.get("TELEFONBUCH_UPDATE_TOKEN", "")
+# Updates: .deb über GitHub Releases (kein Web-Token; sudoers für Install/Restart)
 UPDATE_SERVICE_NAME = os.environ.get("TELEFONBUCH_SERVICE_NAME", "telefonbuch")
 UPDATE_CACHE_DIR = os.environ.get("TELEFONBUCH_UPDATE_CACHE", "")
 GITHUB_REPO = os.environ.get("TELEFONBUCH_GITHUB_REPO", "AniGerm/Telefonbuch")

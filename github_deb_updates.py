@@ -1,4 +1,4 @@
-"""GitHub Releases: Telefonbuch-*.deb prüfen, laden und per pkexec installieren."""
+"""GitHub Releases: Telefonbuch-*.deb prüfen, laden und per sudo installieren."""
 
 from __future__ import annotations
 
@@ -139,7 +139,6 @@ def get_status() -> dict[str, Any]:
     with _lock:
         snap = dict(_state)
     snap["current_version"] = get_app_version()
-    snap["token_configured"] = bool((getattr(config, "UPDATE_TOKEN", "") or "").strip())
     snap["repo"] = GITHUB_REPO
     snap["mode"] = "deb"
     snap["packaged"] = packaged_install()
@@ -265,7 +264,8 @@ def install_update() -> dict[str, Any]:
 trap '' HUP
 exec >>{_shell_quote(str(log_path))} 2>&1
 echo "==== $(date -Is) telefonbuch update ===="
-pkexec {_shell_quote(str(helper))} {_shell_quote(deb_path)}
+# sudoers.d/telefonbuch erlaubt NOPASSWD nur für apply-update.sh
+sudo -n {_shell_quote(str(helper))} {_shell_quote(deb_path)}
 """
     else:
         return _set_state(

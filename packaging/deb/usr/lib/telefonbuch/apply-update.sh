@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installiert ein Telefonbuch-*.deb und startet den Dienst neu.
-# Aufruf: pkexec /usr/lib/telefonbuch/apply-update.sh /pfad/zum.deb
+# Aufruf: sudo -n /usr/lib/telefonbuch/apply-update.sh /pfad/zum.deb
 set -euo pipefail
 DEB="${1:-}"
 if [[ -z "$DEB" || ! -f "$DEB" ]]; then

@@ -329,14 +329,3 @@ def apply_update(
         "logs": logs,
         "restarting": True,
     }
-
-
-def token_configured() -> bool:
-    return bool((getattr(config, "UPDATE_TOKEN", "") or "").strip())
-
-
-def verify_update_token(provided: str | None) -> bool:
-    expected = (getattr(config, "UPDATE_TOKEN", "") or "").strip()
-    if not expected:
-        return False
-    return (provided or "").strip() == expected

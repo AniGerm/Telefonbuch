@@ -3,7 +3,7 @@ Version: __VERSION__
 Section: net
 Priority: optional
 Architecture: amd64
-Depends: python3 (>= 3.12), python3-venv, python3-pip, pkexec, policykit-1
+Depends: python3 (>= 3.12), python3-venv, python3-pip, sudo
 Maintainer: AniGerm <AniGerm@users.noreply.github.com>
 Description: Telefonbuch mit LDAP/vCard für Ricoh und LAN-Fax
  Praxis-Telefonbuch (Flask + SQLite) mit LDAP-Verzeichnisdienst

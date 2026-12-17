@@ -1,4 +1,4 @@
-"""Tests for git self-update helpers and token-gated API."""
+"""Tests for git self-update helpers and open update API."""
 
 from __future__ import annotations
 
@@ -14,8 +14,7 @@ if str(ROOT) not in sys.path:
 
 os.chdir(ROOT)
 
-import config
-from system_update import _parse_tag, get_git_info, verify_update_token
+from system_update import _parse_tag, get_git_info
 
 
 class TagParseTests(unittest.TestCase):
@@ -24,20 +23,6 @@ class TagParseTests(unittest.TestCase):
         self.assertEqual((maj, min_, pat, stable), (1, 2, 3, 1))
         *_, is_stable, _ = _parse_tag("v1.2.3-rc1")
         self.assertEqual(is_stable, 0)
-
-
-class TokenTests(unittest.TestCase):
-    def test_token_required(self) -> None:
-        previous = config.UPDATE_TOKEN
-        try:
-            config.UPDATE_TOKEN = ""
-            self.assertFalse(verify_update_token("anything"))
-            config.UPDATE_TOKEN = "secret"
-            self.assertFalse(verify_update_token(""))
-            self.assertFalse(verify_update_token("wrong"))
-            self.assertTrue(verify_update_token("secret"))
-        finally:
-            config.UPDATE_TOKEN = previous
 
 
 class GitInfoTests(unittest.TestCase):
@@ -79,7 +64,6 @@ class GitInfoTests(unittest.TestCase):
             if args[:3] == ["rev-list", "-n", "1"]:
                 return 0, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ""
             if args[:3] == ["rev-list", "--count"]:
-                # HEAD..tag has 0 commits when HEAD already contains the tag
                 return 0, "0", ""
             if args[0] == "fetch":
                 return 0, "", ""
@@ -94,25 +78,16 @@ class GitInfoTests(unittest.TestCase):
         self.assertEqual(info["target"]["tag"], "v1.0.0")
 
 
-class ApiTokenGateTests(unittest.TestCase):
-    def test_apply_requires_token(self) -> None:
-        previous = config.UPDATE_TOKEN
-        config.UPDATE_TOKEN = "test-token"
-        try:
-            from app import app
+class ApiUpdateNoTokenTests(unittest.TestCase):
+    def test_apply_does_not_require_token(self) -> None:
+        from app import app
 
-            client = app.test_client()
+        client = app.test_client()
+        with mock.patch("app.deb_updates.check_for_update", return_value={"available": False, "error": "kein update"}):
             res = client.post("/api/system/update/apply", json={"channel": "stable"})
-            self.assertEqual(res.status_code, 401)
-            res_ok_auth_fail_git = client.post(
-                "/api/system/update/apply",
-                json={"channel": "stable", "token": "test-token"},
-                headers={"X-Update-Token": "test-token"},
-            )
-            # Token OK; may 500 if no remote / dirty — must not be 401
-            self.assertNotEqual(res_ok_auth_fail_git.status_code, 401)
-        finally:
-            config.UPDATE_TOKEN = previous
+        # Ohne Token: kein 401 — ggf. 400 weil kein Update
+        self.assertNotEqual(res.status_code, 401)
+        self.assertEqual(res.status_code, 400)
 
 
 if __name__ == "__main__":

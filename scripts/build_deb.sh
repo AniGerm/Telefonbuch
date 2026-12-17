@@ -20,12 +20,14 @@ mkdir -p "$PKG_ROOT"
 cp -a "$ROOT/packaging/deb/DEBIAN" "$PKG_ROOT/"
 cp -a "$ROOT/packaging/deb/lib" "$PKG_ROOT/"
 cp -a "$ROOT/packaging/deb/usr" "$PKG_ROOT/"
+cp -a "$ROOT/packaging/deb/etc" "$PKG_ROOT/"
 
 sed -i "s/__VERSION__/${VERSION}/g" "$PKG_ROOT/DEBIAN/control"
 sed -i "s/__VERSION__/${VERSION}/g" "$PKG_ROOT/DEBIAN/postinst"
 
 chmod 755 "$PKG_ROOT/DEBIAN/postinst" "$PKG_ROOT/DEBIAN/prerm" "$PKG_ROOT/DEBIAN/postrm"
 chmod 755 "$PKG_ROOT/usr/lib/telefonbuch/apply-update.sh"
+chmod 440 "$PKG_ROOT/etc/sudoers.d/telefonbuch"
 
 OPT="$PKG_ROOT/opt/telefonbuch"
 mkdir -p "$OPT"

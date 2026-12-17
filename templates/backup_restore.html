@@ -151,28 +151,22 @@
                     </div>
                     <div class="card-body">
                         <p class="text-muted mb-3">
-                            Prüfen Sie, ob eine neue Version verfügbar ist, und spielen Sie sie hier ein.
-                            Zum Einspielen brauchen Sie das Update-Passwort aus der Server-Konfiguration.
+                            Prüfen und einspielen — ohne Extra-Passwort. Bei der .deb-Installation
+                            berechtigt der Dienst die Paketinstallation selbst.
                         </p>
                         <div id="systemUpdateContainer" class="mb-3">
                             <span class="text-muted">Lade Versionsdaten…</span>
                         </div>
-                        <div class="row g-2 align-items-end">
-                            <div class="col-md-4">
-                                <label for="updateToken" class="form-label">Update-Passwort</label>
-                                <input type="password" class="form-control" id="updateToken" autocomplete="off" placeholder="aus der Server-Konfiguration">
-                            </div>
-                            <div class="col-md-8">
-                                <button type="button" class="btn btn-outline-primary me-2" id="btnCheckUpdate">
-                                    <i class="fas fa-sync"></i> Auf Updates prüfen
-                                </button>
-                                <button type="button" class="btn btn-success me-2" id="btnApplyUpdate" disabled>
-                                    <i class="fas fa-download"></i> Update einspielen
-                                </button>
-                                <button type="button" class="btn btn-outline-secondary" id="btnRestartService">
-                                    <i class="fas fa-redo"></i> Dienst neu starten
-                                </button>
-                            </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-primary" id="btnCheckUpdate">
+                                <i class="fas fa-sync"></i> Auf Updates prüfen
+                            </button>
+                            <button type="button" class="btn btn-success" id="btnApplyUpdate" disabled>
+                                <i class="fas fa-download"></i> Update einspielen
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="btnRestartService">
+                                <i class="fas fa-redo"></i> Dienst neu starten
+                            </button>
                         </div>
                     </div>
                 </div>

@@ -228,7 +228,6 @@ function setupAutoBackupUi() {
 function setupSystemUpdateUi() {
     const container = document.getElementById('systemUpdateContainer');
     const channelSel = document.getElementById('updateChannel');
-    const tokenInput = document.getElementById('updateToken');
     const btnCheck = document.getElementById('btnCheckUpdate');
     const btnApply = document.getElementById('btnApplyUpdate');
     const btnRestart = document.getElementById('btnRestartService');
@@ -276,7 +275,7 @@ function setupSystemUpdateUi() {
                 <strong>Neue Version verfügbar:</strong> <code>${escapeHtml(label)}</code>
                 <div class="small text-muted mt-1">${escapeHtml(target.message || '')}</div>
             </div>`;
-            if (btnApply) btnApply.disabled = !data.token_configured;
+            if (btnApply) btnApply.disabled = false;
         } else if (!data.error) {
             html += '<div class="alert alert-success py-2 mb-0">Sie sind auf dem neuesten Stand.</div>';
             if (btnApply) btnApply.disabled = true;
@@ -284,9 +283,6 @@ function setupSystemUpdateUi() {
             btnApply.disabled = true;
         }
 
-        if (!data.token_configured) {
-            html += '<p class="small text-muted mt-2 mb-0">Hinweis: Noch kein Update-Passwort auf dem Server gesetzt — Einspielen und Neustart sind gesperrt.</p>';
-        }
         if (mode === 'deb' && data.packaged === false) {
             html += '<p class="small text-muted mt-2 mb-0">Tipp: Mit dem <code>.deb</code>-Paket installieren, dann klappt Einspielen inkl. Dienst-Neustart am einfachsten.</p>';
         }
@@ -306,22 +302,16 @@ function setupSystemUpdateUi() {
 
     if (btnApply) {
         btnApply.addEventListener('click', async () => {
-            const token = tokenInput ? tokenInput.value.trim() : '';
-            if (!token) {
-                showMessage('Bitte Update-Passwort eingeben.', 'warning');
-                return;
-            }
             if (!confirm('Software-Update jetzt einspielen? Der Dienst wird danach neu gestartet.')) return;
             btnApply.disabled = true;
             try {
                 const body = {
-                    token,
                     channel: channelSel ? channelSel.value : 'stable',
                     target_tag: (lastStatus && lastStatus.target && lastStatus.target.tag) || null,
                 };
                 const res = await fetch('/api/system/update/apply', {
                     method: 'POST',
-                    headers: {'Content-Type': 'application/json', 'X-Update-Token': token},
+                    headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify(body),
                 });
                 const data = await res.json();
@@ -339,17 +329,12 @@ function setupSystemUpdateUi() {
 
     if (btnRestart) {
         btnRestart.addEventListener('click', async () => {
-            const token = tokenInput ? tokenInput.value.trim() : '';
-            if (!token) {
-                showMessage('Bitte Update-Passwort eingeben.', 'warning');
-                return;
-            }
             if (!confirm('Telefonbuch-Dienst jetzt neu starten?')) return;
             try {
                 const res = await fetch('/api/system/restart', {
                     method: 'POST',
-                    headers: {'Content-Type': 'application/json', 'X-Update-Token': token},
-                    body: JSON.stringify({token}),
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({}),
                 });
                 const data = await res.json();
                 if (!res.ok || !data.success) {

@@ -34,9 +34,7 @@ from ldap_server import ldap_status, start_ldap_server
 from system_update import (
     apply_update,
     get_git_info,
-    token_configured,
     trigger_delayed_service_restart,
-    verify_update_token,
 )
 from vcard import contact_to_vcard, contacts_to_vcf
 
@@ -579,10 +577,6 @@ def add_category_inline():
     return jsonify({"success": True, "created": name.casefold() not in before, "name": canonical})
 
 
-def _request_update_token() -> str:
-    return request.headers.get("X-Update-Token") or (request.json or {}).get("token") or request.args.get("token") or ""
-
-
 @app.route("/api/system/update/status")
 def api_update_status():
     """Standard: GitHub-.deb prüfen. channel=dev → optional Git-Stand."""
@@ -591,7 +585,6 @@ def api_update_status():
 
     if channel == "dev":
         info = get_git_info(channel="dev", fetch_remote=fetch)
-        info["token_configured"] = token_configured()
         info["mode"] = "git"
         return jsonify(info)
 
@@ -604,7 +597,6 @@ def api_update_status():
             "is_git_repo": False,
             "packaged": status.get("packaged"),
             "apply_helper": status.get("apply_helper"),
-            "token_configured": status.get("token_configured"),
             "update_available": bool(status.get("available")),
             "current": {"version": status.get("current_version")},
             "target": (
@@ -628,8 +620,6 @@ def api_update_status():
 
 @app.route("/api/system/update/apply", methods=["POST"])
 def api_update_apply():
-    if not verify_update_token(_request_update_token()):
-        return jsonify({"success": False, "message": "Update-Passwort fehlt oder ist ungültig"}), 401
     payload = request.json or {}
     channel = (payload.get("channel") or "stable").strip().lower()
 
@@ -662,7 +652,7 @@ def api_update_apply():
                 "mode": "deb",
                 "new_version": status.get("latest_version"),
                 "restarting": True,
-                "message": "Paket wird installiert (Passwort-Dialog möglich). Der Dienst startet danach neu.",
+                "message": "Update wird installiert. Der Dienst startet danach neu — kein Extra-Passwort nötig.",
             }
         )
     except Exception as exc:
@@ -671,8 +661,6 @@ def api_update_apply():
 
 @app.route("/api/system/restart", methods=["POST"])
 def api_system_restart():
-    if not verify_update_token(_request_update_token()):
-        return jsonify({"success": False, "message": "Update-Passwort fehlt oder ist ungültig"}), 401
     trigger_delayed_service_restart(delay=0.5)
     return jsonify({"success": True, "restarting": True})
 

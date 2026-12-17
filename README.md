@@ -8,15 +8,14 @@ Kontakte im Browser pflegen. Dieselbe SQLite-Datenbank wird als **LDAP-Verzeichn
 2. Installieren:
 
 ```bash
-sudo apt install -y ./Telefonbuch-1.0.3-amd64.deb
+sudo apt install -y ./Telefonbuch-1.0.4-amd64.deb
 # oder:
 sudo dpkg -i Telefonbuch-*-amd64.deb
 sudo apt-get install -f -y
 ```
 
 3. Dienst läuft als `telefonbuch` auf Port **5001**, LDAP **389** (Fallback 3389).
-4. Update-Passwort steht in `/etc/telefonbuch.env` (`TELEFONBUCH_UPDATE_TOKEN`).
-5. Web-UI: `http://SERVER-IP:5001` — LDAP-Hilfe: `/directory`
+4. Web-UI: `http://SERVER-IP:5001` — LDAP-Hilfe: `/directory`
 
 Daten liegen unter `/var/lib/telefonbuch/` (bleiben bei Updates erhalten).
 
@@ -49,10 +48,8 @@ Optional manuell systemd: `deploy/telefonbuch.service` (Pfade anpassen).
 
 Unter **Backup & Restore**:
 
-- Kanal **Release (.deb)**: prüft GitHub Releases, lädt `Telefonbuch-*.deb`, installiert per `pkexec` (Passwort-Dialog).
+- Kanal **Release (.deb)**: prüft GitHub Releases, lädt `Telefonbuch-*.deb`, installiert ohne Extra-Passwort (sudoers nur für Update-Skript).
 - Kanal **Git (Entwickler)**: nur bei Git-Klon.
-
-Einspielen braucht das Update-Passwort (`TELEFONBUCH_UPDATE_TOKEN`).
 
 ## Automatische Backups
 
