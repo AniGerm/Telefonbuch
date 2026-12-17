@@ -1,0 +1,56 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# App data / secrets
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+backups/
+temp_restore.db
+.env
+.env.*
+!.env.example
+
+# Local / packaging noise
+offline_packages/
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# IDE / OS
+.idea/
+.vscode/
+.claude/
+.cursor/
+.mypy_cache/
+.ruff_cache/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Debug / scratch
+debug_suchfeld.html
+bsnr_database_backup_*.db
+config_original.py
+*_backup_*.py
+templates/original_backup/
+print_fix_final.bat
+test_print.bat
+*.bat
+!start.bat
+!start_netzwerk_server.bat

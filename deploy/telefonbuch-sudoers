@@ -1,0 +1,4 @@
+# /etc/sudoers.d/telefonbuch
+# Erlaubt dem Dienst-User den Neustart ohne Passwort (Git-Self-Update).
+# Anpassen: User und Pfad zu systemctl.
+max ALL=(ALL) NOPASSWD: /usr/bin/systemctl restart telefonbuch, /bin/systemctl restart telefonbuch

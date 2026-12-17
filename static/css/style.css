@@ -1,0 +1,674 @@
+/* BSNR-Checker Styles */
+
+:root {
+    --primary-color: #0d6efd;
+    --success-color: #198754;
+    --medical-blue: #2c5aa0;
+    --medical-green: #28a745;
+    --light-bg: #f8f9fa;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Forciere abgerundete Suchfelder - höchste Priorität */
+input[type="text"].search-input,
+input.search-input,
+.search-input {
+    border-radius: 25px !important;
+    -webkit-border-radius: 25px !important;
+    -moz-border-radius: 25px !important;
+    -ms-border-radius: 25px !important;
+    border: none !important;
+    outline: none !important;
+}
+
+.search-box,
+.search-box * {
+    border-radius: 25px !important;
+    -webkit-border-radius: 25px !important;
+    -moz-border-radius: 25px !important;
+    -ms-border-radius: 25px !important;
+}
+
+/* Bootstrap Override für Form Controls */
+.form-control {
+    border-radius: 25px !important;
+    -webkit-border-radius: 25px !important;
+    -moz-border-radius: 25px !important;
+    -ms-border-radius: 25px !important;
+}
+
+.form-control:focus {
+    border-radius: 25px !important;
+    -webkit-border-radius: 25px !important;
+    -moz-border-radius: 25px !important;
+    -ms-border-radius: 25px !important;
+}
+
+body {
+    background: linear-gradient(135deg, #0431f7 0%, #2b3883 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.manage-page {
+    background: var(--light-bg);
+    padding-top: 2rem;
+}
+
+/* Header Styles */
+.header-section {
+    padding: 1.5rem 0;
+    margin-bottom: 1.5rem;
+}
+
+.logo-container {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 1.5rem 2rem;
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+}
+
+.logo-icon {
+    font-size: 4rem;
+    color: var(--medical-blue);
+    margin-bottom: 1rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.main-title {
+    color: var(--medical-blue);
+    font-weight: 700;
+    font-size: 3rem;
+    margin-bottom: 0;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* Search Styles - Original Design mit verstärkten Icons */
+.search-container {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.search-box {
+    box-shadow: var(--shadow);
+    border-radius: 25px !important;
+    -webkit-border-radius: 25px !important;
+    -moz-border-radius: 25px !important;
+    background: white;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+.search-box:focus-within {
+    border-color: var(--medical-blue);
+    box-shadow: 0 0 0 0.2rem rgba(44, 90, 160, 0.25);
+}
+
+.search-input {
+    border: none !important;
+    padding: 1rem 3rem 1rem 3rem;
+    font-size: 1.1rem;
+    background: transparent;
+    width: 100%;
+    border-radius: 25px !important;
+    -webkit-border-radius: 25px !important;
+    -moz-border-radius: 25px !important;
+}
+
+.search-input:focus {
+    box-shadow: none !important;
+    border: none !important;
+    outline: none;
+    border-radius: 25px !important;
+    -webkit-border-radius: 25px !important;
+    -moz-border-radius: 25px !important;
+}
+
+.search-icon {
+    position: absolute;
+    left: 1rem;
+    color: var(--medical-blue);
+    font-size: 1.2rem;
+    z-index: 2;
+}
+
+/* Verstärkte Icon-Definition für Offline */
+.search-icon::before {
+    content: "🔍";
+    font-family: Arial, sans-serif !important;
+}
+
+.fas.fa-search {
+    font-family: "Font Awesome 6 Free", "FontAwesome", Arial, sans-serif;
+    font-weight: 900;
+}
+
+.fas.fa-search::before {
+    content: "\f002";
+}
+
+.fas.fa-times::before {
+    content: "\f00d";
+}
+
+/* Fallback falls Font Awesome komplett fehlt */
+i.fas.fa-search::before {
+    content: "🔍" !important;
+    font-family: Arial, sans-serif !important;
+}
+
+i.fas.fa-times::before {
+    content: "✕" !important;
+    font-family: Arial, sans-serif !important;
+}
+
+.btn-clear {
+    position: absolute;
+    right: 8px;
+    background: none;
+    border: none;
+    color: #6c757d;
+    padding: 0.5rem;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    z-index: 2;
+}
+
+.btn-clear:hover {
+    background: #f8f9fa;
+    color: #dc3545;
+    transform: scale(1.1);
+}
+.search-container {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.search-box {
+    box-shadow: var(--shadow);
+    border-radius: 25px !important;
+    -webkit-border-radius: 25px !important;
+    -moz-border-radius: 25px !important;
+    background: white;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+.search-box:focus-within {
+    border-color: var(--medical-blue);
+    box-shadow: 0 0 0 0.2rem rgba(44, 90, 160, 0.25);
+}
+
+.search-input {
+    border: none !important;
+    padding: 1rem 3rem 1rem 3rem;
+    font-size: 1.1rem;
+    background: transparent;
+    width: 100%;
+    border-radius: 25px !important;
+    -webkit-border-radius: 25px !important;
+    -moz-border-radius: 25px !important;
+}
+
+.search-input:focus {
+    box-shadow: none !important;
+    border: none !important;
+    outline: none;
+    border-radius: 25px !important;
+    -webkit-border-radius: 25px !important;
+    -moz-border-radius: 25px !important;
+}
+
+.search-icon {
+    position: absolute;
+    left: 1rem;
+    color: var(--medical-blue);
+    font-size: 1.2rem;
+    z-index: 2;
+}
+
+/* Icon-Fallback falls Font Awesome nicht lädt */
+.search-icon::before {
+    content: "🔍";
+    font-family: Arial, sans-serif;
+}
+
+.fa-search::before {
+    content: "\f002";
+    font-family: "Font Awesome 6 Free", "FontAwesome";
+    font-weight: 900;
+}
+
+.fa-times::before {
+    content: "\f00d";
+    font-family: "Font Awesome 6 Free", "FontAwesome";
+    font-weight: 900;
+}
+
+.fas {
+    font-family: "Font Awesome 6 Free", "FontAwesome";
+    font-weight: 900;
+    -webkit-font-smoothing: antialiased;
+    display: inline-block;
+    font-style: normal;
+    font-variant: normal;
+    line-height: 1;
+    text-rendering: auto;
+}
+
+.btn-clear {
+    position: absolute;
+    right: 8px;
+    background: none;
+    border: none;
+    color: #6c757d;
+    padding: 0.5rem;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    z-index: 2;
+}
+
+.btn-clear:hover {
+    background: #f8f9fa;
+    color: #dc3545;
+    transform: scale(1.1);
+}
+
+.search-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    z-index: 1000;
+    max-height: 350px;
+    overflow-y: auto;
+    margin-top: 0.5rem;
+    margin-bottom: 200px; /* Platz für Management-Buttons lassen */
+}
+
+.search-result-item {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #e9ecef;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.search-result-item:hover {
+    background: var(--light-bg);
+    transform: translateX(5px);
+}
+
+.search-result-item:last-child {
+    border-bottom: none;
+}
+
+.doctor-name {
+    font-weight: 600;
+    color: var(--medical-blue);
+    font-size: 1.1rem;
+}
+
+.doctor-info {
+    color: #6c757d;
+    margin: 0.25rem 0;
+}
+
+.bsnr-number {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    color: var(--success-color);
+    font-size: 1.1rem;
+}
+
+.copy-btn {
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+.search-result-item:hover .copy-btn {
+    opacity: 1;
+}
+
+/* Management Buttons */
+.management-buttons {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    transition: all 0.3s ease;
+}
+
+.management-buttons.search-active {
+    opacity: 0.7;
+    transform: scale(0.9);
+}
+
+.management-buttons .btn {
+    border-radius: 25px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    box-shadow: var(--shadow);
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    width: 210px; /* Feste Breite für alle Buttons */
+    text-align: center;
+}
+
+.management-buttons .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Loading Spinner */
+.loading-spinner {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+}
+
+/* Manage Page Styles */
+.add-card {
+    box-shadow: var(--shadow);
+    border: none;
+    border-radius: 15px;
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+}
+
+.table {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.editable {
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.editable:hover {
+    background-color: #e3f2fd;
+}
+
+.editing {
+    background-color: #fff3cd !important;
+}
+
+/* Autocomplete Styles */
+.autocomplete-suggestions,
+#fachrichtungSuggestions {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 1050;
+    display: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.form-group {
+    position: relative;
+}
+
+.suggestion-item {
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+    transition: background-color 0.2s ease;
+}
+
+.suggestion-item:hover {
+    background-color: var(--light-bg);
+}
+
+.suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.suggestion-item.active {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .main-title {
+        font-size: 2rem;
+    }
+    
+    .logo-icon {
+        font-size: 3rem;
+    }
+    
+    .search-input {
+        font-size: 1rem;
+        padding: 0.75rem 1rem;
+    }
+    
+    .management-buttons {
+        bottom: 0.8rem;
+        right: 0.8rem;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        max-width: calc(100vw - 1.6rem);
+    }
+    
+    .management-buttons .btn {
+        padding: 0.5rem 0.8rem;
+        font-size: 0.75rem;
+        flex: 1;
+        min-width: 90px;
+        border-radius: 20px;
+    }
+    
+    .search-results {
+        max-height: 250px;
+        margin-bottom: 120px; /* Mehr Platz für horizontale Buttons */
+    }
+    
+    .search-result-item {
+        padding: 0.75rem 1rem;
+    }
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.search-result-item {
+    animation: fadeIn 0.3s ease;
+}
+
+/* Success Animation */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.alert-success {
+    animation: pulse 0.6s ease;
+}
+
+/* Button Hover Effects */
+.btn {
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Focus States */
+.form-control:focus {
+    border-color: var(--medical-blue);
+    box-shadow: 0 0 0 0.2rem rgba(44, 90, 160, 0.25);
+}
+
+/* Custom Scrollbar */
+.search-results::-webkit-scrollbar {
+    width: 8px;
+}
+
+.search-results::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.search-results::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 10px;
+}
+
+.search-results::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Toast Notifications */
+#toastContainer {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10000;
+    pointer-events: none;
+}
+
+.toast-notification {
+    background: #28a745;
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.3s ease;
+    pointer-events: auto;
+    max-width: 350px;
+    position: relative;
+    border-left: 4px solid #1e7e34;
+}
+
+.toast-notification.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* Print Action Container */
+.print-action-container {
+    padding: 1rem 1.5rem;
+    background: #f8f9fa;
+    border-bottom: 2px solid #e9ecef;
+    text-align: center;
+}
+
+.print-action-container .btn {
+    border-radius: 25px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 600;
+}
+
+/* Drag & Drop Styles */
+.drag-over {
+    border: 2px dashed #007bff !important;
+    background-color: rgba(0, 123, 255, 0.1) !important;
+    transition: all 0.3s ease;
+}
+
+/* Backup & Restore specific styles */
+.card.h-100 {
+    transition: transform 0.2s ease;
+}
+
+.card.h-100:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Copyright Footer */
+.copyright-footer {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.75rem;
+    z-index: 1000;
+    pointer-events: none;
+}
+/* HOTFIX für eckige Suchfelder - Ultra Strong CSS */ 
+input, .form-control, .search-input { 
+    border-radius: 25px !important; 
+    -webkit-border-radius: 25px !important; 
+    -moz-border-radius: 25px !important; 
+    -ms-border-radius: 25px !important; 
+    -webkit-appearance: none !important; 
+    -moz-appearance: none !important; 
+    appearance: none !important; 
+} 
+ 
+/* ULTIMATE FIX - Erzwinge VS Code Design */ 
+ 
+/* Komplett Bootstrap überschreiben */ 
+.search-box * { 
+    box-sizing: border-box !important; 
+} 
+ 
+/* Erzwinge abgerundete Ecken für alle Input-Elemente */ 
+input, .form-control, .search-input, [type="text"] { 
+    border-radius: 25px !important; 
+    -webkit-border-radius: 25px !important; 
+    -moz-border-radius: 25px !important; 
+    border: none !important; 
+    -webkit-appearance: none !important; 
+    -moz-appearance: textfield !important; 
+    appearance: none !important; 
+} 
+ 
+/* Icons mit Unicode-Fallback */ 
+.fas.fa-search::before { 
+    content: "🔍" !important; 
+    font-family: "Segoe UI Emoji", Arial !important; 
+} 
+ 
+.fas.fa-times::before { 
+    content: "✕" !important; 
+    font-family: "Segoe UI Emoji", Arial !important; 
+    font-weight: bold !important; 
+} 

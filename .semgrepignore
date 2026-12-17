@@ -1,0 +1,5 @@
+venv/
+harness-core/
+offline_packages/
+*.db
+backups/

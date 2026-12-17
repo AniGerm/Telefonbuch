@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kontaktdaten - {{ doctor.name if doctor else 'Kontakt nicht gefunden' }}</title>
+    <style>
+        @page {
+            size: A5 portrait;
+            margin: 8mm;
+        }
+        
+        @media print {
+            body { 
+                margin: 0;
+                padding: 0;
+                font-size: 10px;
+            }
+            .no-print { display: none; }
+            .header h1 { font-size: 14px; }
+            .header p { font-size: 10px; }
+            .doctor-name { font-size: 14px; }
+            .doctor-specialty { font-size: 11px; }
+            .info-label { font-size: 8px; }
+            .info-value { font-size: 9px; }
+            .contact-card { 
+                padding: 12px; 
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            .info-grid {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            .print-info { 
+                font-size: 6px; 
+                line-height: 1.3;
+                margin-top: 8px;
+                page-break-before: avoid;
+                break-before: avoid;
+            }
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            line-height: 1.5;
+            color: #333;
+            max-width: 100%;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #2c5aa0;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: #2c5aa0;
+            margin: 0;
+            font-size: 2.2rem;
+        }
+        
+        .header p {
+            color: #666;
+            margin: 8px 0 0 0;
+            font-size: 1.1rem;
+        }
+        
+        .contact-card {
+            background: #f8f9fa;
+            border: 1px solid #2c5aa0;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .doctor-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c5aa0;
+            margin-bottom: 15px;
+        }
+        
+        .doctor-specialty {
+            font-size: 1.2rem;
+            color: #28a745;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .info-item {
+            background: white;
+            padding: 12px;
+            border-radius: 4px;
+            border-left: 2px solid #2c5aa0;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: #2c5aa0;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .info-value {
+            font-size: 1rem;
+            color: #333;
+        }
+        
+        .print-info {
+            text-align: center;
+            color: #666;
+            font-size: 0.8rem;
+            margin-top: 15px;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+        }
+        
+        .btn {
+            background: #2c5aa0;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .btn:hover {
+            background: #1e4080;
+        }
+        
+        .error {
+            text-align: center;
+            color: #dc3545;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+        
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+    <h1><i class="fas fa-phone"></i> Kontaktinformation</h1>
+    <p>Kontakt</p>
+    </div>
+    
+    {% if doctor %}
+    <div class="contact-card">
+        <div class="doctor-name">{{ doctor.name }}</div>
+        <div class="doctor-specialty">{{ doctor.fachrichtung }}</div>
+        
+        <div class="info-grid">
+            {% if doctor.adresse %}
+            <div class="info-item">
+                <div class="info-label">
+                    <i class="fas fa-map-marker-alt"></i> Adresse
+                </div>
+                <div class="info-value">{{ doctor.adresse }}</div>
+            </div>
+            {% endif %}
+            
+            {% if doctor.telefon %}
+            <div class="info-item">
+                <div class="info-label">
+                    <i class="fas fa-phone"></i> Telefon
+                </div>
+                <div class="info-value">{{ doctor.telefon }}</div>
+            </div>
+            {% endif %}
+
+            {% if doctor.fax %}
+            <div class="info-item">
+                <div class="info-label">
+                    Fax
+                </div>
+                <div class="info-value">{{ doctor.fax }}</div>
+            </div>
+            {% endif %}
+
+            {% if doctor.email %}
+            <div class="info-item">
+                <div class="info-label">
+                    E-Mail
+                </div>
+                <div class="info-value">{{ doctor.email }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% else %}
+    <div class="error">
+        <h2><i class="fas fa-exclamation-triangle"></i></h2>
+    <h3>Kontakt nicht gefunden</h3>
+    <p>Der angeforderte Kontakt konnte nicht in der Datenbank gefunden werden.</p>
+    </div>
+    {% endif %}
+    
+    <div class="print-info">
+        <div style="margin-bottom: 8px;">
+            <strong>Hinweis:</strong> Es wird kein Anspruch auf Vollständigkeit, Richtigkeit oder Aktualität der Kontaktdaten erhoben. 
+            Änderungen und Irrtümer vorbehalten.
+        </div>
+        <div style="font-size: 0.8em; color: #999;">
+            Gedruckt durch Telefonbuch | <script>document.write(new Date().toLocaleDateString('de-DE') + ' ' + new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}))</script> Uhr
+        </div>
+    </div>
+    
+    <div class="no-print" style="text-align: center; margin-top: 30px;">
+        <button class="btn" onclick="window.print()">
+            <i class="fas fa-print"></i> Drucken
+        </button>
+        <button class="btn" onclick="window.close()" style="background: #6c757d; margin-left: 10px;">
+            Schließen
+        </button>
+    </div>
+    
+    <script>
+        // Automatisch drucken wenn URL-Parameter vorhanden
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('auto') === 'true') {
+            window.print();
+        }
+    </script>
+</body>
+</html>

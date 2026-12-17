@@ -1,0 +1,77 @@
+/* ULTIMATE SUCHFELD FIX - Zielt auf ALLE möglichen CSS-Selektoren */
+
+/* Erzwinge Icons für ALLE möglichen Kombinationen */
+.search-container .search-box .search-icon,
+.search-container .fas.fa-search,
+.search-box .search-icon,
+i.fas.fa-search {
+    position: absolute !important;
+    left: 1rem !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    color: #2c5aa0 !important;
+    font-size: 1.2rem !important;
+    z-index: 999 !important;
+    display: block !important;
+    visibility: visible !important;
+    pointer-events: none !important;
+}
+
+.search-container .search-box .btn-clear,
+.search-container .btn-clear,
+.search-box .btn-clear,
+button#clearSearch {
+    position: absolute !important;
+    right: 8px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    z-index: 999 !important;
+    display: flex !important;
+    visibility: visible !important;
+    background: none !important;
+    border: none !important;
+    width: 35px !important;
+    height: 35px !important;
+    border-radius: 50% !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    color: #6c757d !important;
+}
+
+/* Input-Styling für ALLE möglichen Klassen */
+#searchInput,
+.search-input,
+.form-control,
+/* Branding-Anpassung */
+input[placeholder*="Arzt"],
+input[placeholder*="Kontakt"] {
+    padding: 1rem 3rem 1rem 3rem !important;
+    border: none !important;
+    background: transparent !important;
+    border-radius: 25px !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Container muss relativ sein */
+.search-container,
+.search-box {
+    position: relative !important;
+}
+
+/* Icon-Content mit mehreren Fallbacks */
+.fas.fa-search::before,
+i.fa-search::before,
+.search-icon::before {
+    content: "🔍" !important;
+    font-family: "Segoe UI Emoji", Arial, sans-serif !important;
+}
+
+.fas.fa-times::before,
+i.fa-times::before,
+.btn-clear i::before {
+    content: "✕" !important;
+    font-family: Arial, sans-serif !important;
+    font-weight: bold !important;
+}

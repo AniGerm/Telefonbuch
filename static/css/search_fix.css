@@ -1,0 +1,74 @@
+/* ONLY SEARCH FIELD FIX - Behält alle anderen Styles bei */
+
+.search-box {
+    position: relative;
+    width: 100%;
+    max-width: none;
+}
+
+.search-input-wrapper {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+
+/* Suchfeld mit weißem Hintergrund */
+.search-input-wrapper .search-input {
+    padding-left: 50px !important;
+    padding-right: 35px !important;
+    background-color: #ffffff !important;
+    border: 1px solid #ced4da !important;
+    border-radius: 25px !important;
+}
+
+.search-icon-left {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: #2c5aa0;
+    z-index: 10;
+    pointer-events: none;
+    font-family: "Segoe UI Emoji", Arial, sans-serif;
+}
+
+.clear-btn-right {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #999;
+    font-size: 14px;
+    font-weight: bold;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.2s ease;
+    font-family: Arial, sans-serif;
+}
+
+.clear-btn-right:hover {
+    background: #f0f0f0;
+    color: #dc3545;
+}
+
+/* Focus-State */
+.search-input-wrapper .search-input:focus {
+    background-color: #ffffff !important;
+    border-color: #2c5aa0 !important;
+    box-shadow: 0 0 0 0.2rem rgba(44, 90, 160, 0.25) !important;
+}
+
+/* Stelle sicher, dass Input richtig padded ist */
+.search-input-wrapper .search-input {
+    padding-left: 50px !important;
+    padding-right: 35px !important;
+}

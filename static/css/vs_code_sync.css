@@ -1,0 +1,51 @@
+/* DIREKTE FIX für das genaue Problem */
+
+/* Erzwinge Icons IN das Suchfeld */
+#searchInput {
+    padding-left: 3rem !important;
+    padding-right: 3rem !important;
+}
+
+/* Stelle sicher, dass Icons SICHTBAR sind */
+.search-box .search-icon {
+    position: absolute !important;
+    left: 1rem !important;
+    z-index: 10 !important;
+    color: #2c5aa0 !important;
+    font-size: 1.2rem !important;
+    display: block !important;
+    visibility: visible !important;
+}
+
+.search-box .btn-clear {
+    position: absolute !important;
+    right: 8px !important;
+    z-index: 10 !important;
+    display: flex !important;
+    visibility: visible !important;
+    background: none !important;
+    border: none !important;
+    width: 35px !important;
+    height: 35px !important;
+    border-radius: 50% !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+}
+
+/* Fallback Icons falls Font Awesome nicht lädt */
+.fas.fa-search::before {
+    content: "🔍" !important;
+    font-family: Arial, sans-serif !important;
+}
+
+.fas.fa-times::before {
+    content: "✕" !important;
+    font-family: Arial, sans-serif !important;
+}
+
+/* Erzwinge dass search-box relative Position hat */
+.search-box {
+    position: relative !important;
+    display: block !important;
+}

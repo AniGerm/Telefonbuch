@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backup & Restore - Telefonbuch</title>
+    <link href="{{ url_for('static', filename='lib/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='lib/fontawesome.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="manage-page">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2><i class="fas fa-database"></i> Backup & Restore</h2>
+                        <p class="text-muted">Datenbank sichern und wiederherstellen</p>
+                    </div>
+                    <a href="/" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Zurück zur Suche
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div id="messageContainer"></div>
+
+        <div class="row">
+            <!-- Backup Sektion -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-download"></i> Backup erstellen</h5>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <div class="flex-grow-1">
+                            <p>Erstellen Sie eine Sicherungskopie Ihrer gesamten Telefonbuch-Datenbank.</p>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> Alle Kontakt-Daten</li>
+                                <li><i class="fas fa-check text-success"></i> Alle Kategorien</li>
+                                <li><i class="fas fa-check text-success"></i> Komplett wiederherstellbar</li>
+                            </ul>
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Tipp:</strong> Erstellen Sie regelmäßig Backups, um Datenverlust zu vermeiden.
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <a href="/create_backup" class="btn btn-success btn-lg">
+                                <i class="fas fa-download"></i> Backup herunterladen
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Restore Sektion -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="fas fa-upload"></i> Backup wiederherstellen</h5>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <div class="flex-grow-1">
+                            <p>Stellen Sie eine Datenbank aus einer Backup-Datei wieder her.</p>
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <strong>Achtung:</strong> Alle aktuellen Daten werden überschrieben!
+                                Ein automatisches Backup der aktuellen Daten wird erstellt.
+                            </div>
+                            
+                            <form id="restoreForm" enctype="multipart/form-data">
+                                <div class="mb-3">
+                                    <label for="backupFile" class="form-label">Backup-Datei auswählen (.db)</label>
+                                    <input type="file" class="form-control" id="backupFile" name="backup_file" accept=".db" required>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="text-center">
+                            <button type="button" class="btn btn-warning btn-lg" id="restoreButton" disabled>
+                                <i class="fas fa-upload"></i> Wiederherstellen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Software-Update (Git) -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-primary">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-cloud-download-alt"></i> Software-Update (Git)</h5>
+                        <select id="updateChannel" class="form-select form-select-sm" style="width:auto;max-width:10rem;">
+                            <option value="stable">stable</option>
+                            <option value="prerelease">prerelease</option>
+                            <option value="dev">dev (main)</option>
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-3">
+                            Wie KeyManager: Versionsstand prüfen und per Klick auf dem Server einspielen.
+                            Apply braucht das Update-Token (<code>TELEFONBUCH_UPDATE_TOKEN</code>).
+                        </p>
+                        <div id="systemUpdateContainer" class="mb-3">
+                            <span class="text-muted">Lade Versionsdaten…</span>
+                        </div>
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-4">
+                                <label for="updateToken" class="form-label">Update-Token</label>
+                                <input type="password" class="form-control" id="updateToken" autocomplete="off" placeholder="TELEFONBUCH_UPDATE_TOKEN">
+                            </div>
+                            <div class="col-md-8">
+                                <button type="button" class="btn btn-outline-primary me-2" id="btnCheckUpdate">
+                                    <i class="fas fa-sync"></i> Auf Updates prüfen
+                                </button>
+                                <button type="button" class="btn btn-success me-2" id="btnApplyUpdate" disabled>
+                                    <i class="fas fa-download"></i> Update einspielen
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" id="btnRestartService">
+                                    <i class="fas fa-redo"></i> Dienst neu starten
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Backup-Anleitung -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-question-circle"></i> Anleitung</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-download text-success"></i> Backup erstellen</h6>
+                                <ol>
+                                    <li>Klicken Sie auf "Backup herunterladen"</li>
+                                    <li>Speichern Sie die .db-Datei an einem sicheren Ort</li>
+                                    <li>Die Datei enthält alle Ihre Daten</li>
+                                </ol>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-upload text-warning"></i> Backup wiederherstellen</h6>
+                                <ol>
+                                    <li>Wählen Sie eine .db-Backup-Datei aus</li>
+                                    <li>Klicken Sie auf "Wiederherstellen"</li>
+                                    <li>Die Anwendung wird automatisch aktualisiert</li>
+                                </ol>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h6><i class="fas fa-lightbulb text-primary"></i> Tipps</h6>
+                            <ul>
+                                <li><strong>Regelmäßige Backups:</strong> Erstellen Sie wöchentlich oder nach wichtigen Änderungen ein Backup</li>
+                                <li><strong>Sichere Aufbewahrung:</strong> Speichern Sie Backups auf einem USB-Stick oder in der Cloud</li>
+                                <li><strong>Neuer Computer:</strong> Übertragen Sie einfach die .db-Datei und stellen Sie sie wieder her</li>
+                                <li><strong>Sicherheit:</strong> Ein automatisches Backup wird vor jeder Wiederherstellung erstellt</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <a href="/manage" class="btn btn-primary me-2">
+                    <i class="fas fa-address-book"></i> Kontakte verwalten
+                </a>
+                <a href="/manage_fachrichtungen" class="btn btn-info me-2">
+                    <i class="fas fa-tags"></i> Kategorien verwalten
+                </a>
+                <a href="/" class="btn btn-outline-secondary">
+                    <i class="fas fa-search"></i> Zur Suche
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div class="modal fade" id="loadingModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Laden...</span>
+                    </div>
+                    <h5 id="loadingText">Backup wird wiederhergestellt...</h5>
+                    <p class="text-muted">Bitte warten Sie einen Moment.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='lib/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/backup_restore.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Telefonbuch{% endblock %}</title>
+    
+    <!-- Lokale CSS (funktioniert online und offline) -->
+    <link href="{{ url_for('static', filename='lib/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='lib/fontawesome_all.min.css') }}" rel="stylesheet">
+    
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/vs_code_sync.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/suchfeld_ultimate.css') }}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body{% block body_class %}{% endblock %}>
+    {% block content %}{% endblock %}
+
+    <!-- Lokales JS (funktioniert online und offline) -->
+    <script src="{{ url_for('static', filename='lib/bootstrap.bundle.min.js') }}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

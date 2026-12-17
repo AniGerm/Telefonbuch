@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LDAP / Ricoh – Telefonbuch</title>
+    <link href="{{ url_for('static', filename='lib/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='lib/fontawesome.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <style>
+        .copy-row { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        .status-ok { color: #198754; }
+        .status-bad { color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2><i class="fas fa-server"></i> Online-Telefonbuch</h2>
+                <p class="text-muted mb-0">Werte für den Ricoh IM 350F (Web Image Monitor) und LAN-Fax</p>
+            </div>
+            <div>
+                <a href="/" class="btn btn-outline-secondary">Zur Suche</a>
+                <a href="/export/contacts.vcf" class="btn btn-outline-primary">vCard</a>
+            </div>
+        </div>
+
+        <div class="alert {{ 'alert-success' if d.ldap_running else 'alert-warning' }}">
+            {% if d.ldap_running %}
+                LDAP läuft — {{ d.contact_count }} Kontakte unter <strong>{{ d.ldap_url }}</strong>
+            {% else %}
+                LDAP ist noch nicht erreichbar{% if d.ldap_error %}: {{ d.ldap_error }}{% endif %}
+            {% endif %}
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header"><strong>Ricoh Web Image Monitor</strong></div>
+            <div class="card-body">
+                <ol>
+                    <li>Als Administrator anmelden: <code>http://192.168.1.167</code> (Drucker-IP)</li>
+                    <li>Device Management → Configuration → Device Settings → LDAP Server</li>
+                    <li>Server anlegen, Connection Test, danach <strong>LDAP Search = On</strong></li>
+                    <li>Am Gerät: Fax → Erweiterte Suche → diesen LDAP-Server</li>
+                </ol>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr><th>Identification Name</th><td class="copy-row">Telefonbuch</td></tr>
+                            <tr><th>Server Name</th><td class="copy-row">{{ d.ldap_host }}</td></tr>
+                            <tr><th>Port Number</th><td class="copy-row">{{ d.ldap_port }}</td></tr>
+                            <tr><th>SSL</th><td>Off</td></tr>
+                            <tr><th>Search Base</th><td class="copy-row">{{ d.contacts_dn }}</td></tr>
+                            <tr><th>Authentication</th><td>Off (anonym) oder Cleartext</td></tr>
+                            <tr><th>User Name</th><td class="copy-row">{{ d.bind_dn }}</td></tr>
+                            <tr><th>Password</th><td class="copy-row">{{ d.bind_password }}</td></tr>
+                            <tr><th>Name</th><td class="copy-row">{{ d.name_attr }}</td></tr>
+                            <tr><th>E-mail Address</th><td class="copy-row">{{ d.mail_attr }}</td></tr>
+                            <tr><th>Fax Number</th><td class="copy-row">{{ d.fax_attr }}</td></tr>
+                            <tr><th>Company Name</th><td class="copy-row">{{ d.company_attr }}</td></tr>
+                            <tr><th>Department Name</th><td class="copy-row">{{ d.department_attr }}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header"><strong>LAN-Fax (phonebook.json)</strong></div>
+            <div class="card-body">
+                <pre class="bg-light p-3 copy-row">"ldap": {
+  "enabled": true,
+  "url": "{{ d.ldap_url }}",
+  "bind_dn": "",
+  "bind_password": "",
+  "base_dn": "{{ d.contacts_dn }}",
+  "filter": "(|(facsimileTelephoneNumber=*)(telephoneNumber=*))",
+  "name_attr": "cn",
+  "number_attrs": ["facsimileTelephoneNumber", "telephoneNumber"]
+}</pre>
+                <p class="mb-0 text-muted">Leeres <code>bind_dn</code> = anonyme Suche. Alternativ den Readonly-Account oben eintragen.</p>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header"><strong>vCard / ldapsearch</strong></div>
+            <div class="card-body">
+                <p>Download: <a href="{{ d.vcard_url }}">{{ d.vcard_url }}</a></p>
+                <pre class="bg-light p-3 copy-row">ldapsearch -x -H {{ d.ldap_url }} -b {{ d.contacts_dn }} '(cn=*)'</pre>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

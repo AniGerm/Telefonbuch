@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kategorien verwalten - Telefonbuch</title>
+    <link href="{{ url_for('static', filename='lib/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='lib/fontawesome.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="manage-page">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2><i class="fas fa-tags"></i> Kategorien verwalten</h2>
+                        <p class="text-muted">Kategorien bearbeiten, löschen oder neue hinzufügen</p>
+                    </div>
+                    <a href="/" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Zurück zur Suche
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div id="messageContainer"></div>
+
+        <!-- Neue Fachrichtung hinzufügen -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card add-card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-plus"></i> Neue Kategorie hinzufügen</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="addFachrichtungForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="newFachrichtungName" class="form-label">Kategorie</label>
+                                    <input type="text" class="form-control" id="newFachrichtungName" placeholder="z.B. Urologie oder Taxi" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="newFachrichtungKind" class="form-label">Art</label>
+                                    <select class="form-select" id="newFachrichtungKind">
+                                        <option value="sonstiges">Sonstiges</option>
+                                        <option value="arzt">Arzt</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-info me-2">
+                                        <i class="fas fa-save"></i> Speichern
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" id="resetFachrichtungForm">
+                                        <i class="fas fa-redo"></i> Zurücksetzen
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fachrichtungen Liste -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-tags"></i> Alle Kategorien ({{ fachrichtungen|length }} Einträge)</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Kategorie</th>
+                                        <th>Art</th>
+                                        <th>Verwendung</th>
+                                        <th>Erstellt am</th>
+                                        <th width="150">Aktionen</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fachrichtungenTable">
+                                    {% for fachrichtung in fachrichtungen %}
+                                    <tr data-id="{{ fachrichtung[0] }}">
+                                        <td class="align-middle">
+                                            <span class="fachrichtung-name">{{ fachrichtung[1] }}</span>
+                                            <input type="text" class="form-control fachrichtung-edit" value="{{ fachrichtung[1] }}" style="display: none;">
+                                        </td>
+                                        <td class="align-middle">
+                                            {% if fachrichtung[4] == 'arzt' %}
+                                                <span class="badge bg-primary">Arzt</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Sonstiges</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="align-middle">
+                                            {% if fachrichtung[3] > 0 %}
+                                                <span class="badge bg-primary">{{ fachrichtung[3] }} Kontakte</span>
+                                                <a href="/print_list/{{ fachrichtung[1] | urlencode }}" class="btn btn-sm btn-outline-info ms-1" title="Liste drucken" target="_blank">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Unverwendet</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="align-middle text-muted">
+                                            <small>{{ fachrichtung[2] }}</small>
+                                        </td>
+                                        <td class="align-middle">
+                                            <div class="btn-group" role="group">
+                                                <button class="btn btn-sm btn-outline-primary edit-fachrichtung" title="Bearbeiten">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-success save-fachrichtung" style="display: none;" title="Speichern">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-secondary cancel-fachrichtung" style="display: none;" title="Abbrechen">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                                {% if fachrichtung[3] > 0 %}
+                                                    <button class="btn btn-sm btn-outline-warning delete-fachrichtung" title="Löschen ({{ fachrichtung[3] }} Kontakte verwenden diese Kategorie)">
+                                                        <i class="fas fa-exclamation-triangle"></i>
+                                                    </button>
+                                                {% else %}
+                                                    <button class="btn btn-sm btn-outline-danger delete-fachrichtung" title="Löschen">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <a href="/manage" class="btn btn-primary me-2">
+                    <i class="fas fa-address-book"></i> Kontakte verwalten
+                </a>
+                <a href="/backup_restore" class="btn btn-warning me-2">
+                    <i class="fas fa-database"></i> Backup & Restore
+                </a>
+                <a href="/" class="btn btn-outline-secondary">
+                    <i class="fas fa-search"></i> Zur Suche
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteFachrichtungModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-exclamation-triangle text-warning"></i> Kategorie löschen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Möchten Sie die Kategorie "<strong id="deleteFachrichtungName"></strong>" wirklich löschen?</p>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Hinweis:</strong> Kategorien, die von Kontakten verwendet werden, können nicht gelöscht werden.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteFachrichtung">
+                        <i class="fas fa-trash"></i> Löschen
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='lib/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/manage_fachrichtungen.js') }}"></script>
+</body>
+</html>

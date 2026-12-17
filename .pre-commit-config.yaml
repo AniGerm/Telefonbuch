@@ -1,0 +1,49 @@
+# Harness-basiert (harness-core). venv/ statt .venv/ — Telefonbuch-Konvention.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff (Python Linter)
+        entry: venv/bin/ruff check
+        language: system
+        types: [python]
+        pass_filenames: true
+        exclude: ^(venv/|harness-core/|offline_packages/)
+
+      - id: ruff-format
+        name: ruff format (Python)
+        entry: venv/bin/ruff format
+        language: system
+        types: [python]
+        pass_filenames: true
+        exclude: ^(venv/|harness-core/|offline_packages/)
+
+      - id: mypy
+        name: mypy (Python Type-Check)
+        entry: venv/bin/mypy --config-file mypy.ini
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: bandit
+        name: bandit (Python Security Scan)
+        entry: venv/bin/bandit -r . -c pyproject.toml -x ./venv,./tests,./harness-core,./offline_packages,./config_original.py,./config_offline.py,./config_netzwerk_server.py
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: unittest
+        name: unittest (tests/)
+        entry: venv/bin/python -m unittest discover -s tests -q
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+      - id: pip-audit
+        name: pip-audit (CVE-Check Dependencies)
+        entry: venv/bin/pip-audit -r requirements.txt
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [manual]

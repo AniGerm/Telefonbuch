@@ -1,0 +1,24 @@
+# .clinerules (PROJEKTLOKAL – Telefonbuch)
+
+## 0. Basis
+Lies ZUERST vollständig: harness-core/CORE.md. Die dortigen Regeln gelten 1:1 mit;
+diese Datei enthält nur projektspezifische Ergänzungen.
+
+## 1. Stack
+- Backend: Python 3.12, Flask, SQLite (`bsnr_database.db`)
+- Directory: ldaptor/Twisted LDAP + vCard-HTTP für Ricoh IM 350F / LAN-Fax
+- Frontend: Bootstrap-Templates + Vanilla-JS (`static/js/`)
+- Deploy: systemd (`deploy/telefonbuch.service`), Update per Git (KeyManager-Stil)
+
+## 2. Datenklasse
+- Verarbeitet: Praxis-Kontakte (Namen, Telefon, Fax, E-Mail, BSNR/Hinweise)
+- Kein Patientenbezug; SQLite bleibt Source of Truth (nicht LDAP)
+
+## 3. Projektspezifische Architektur-Regeln
+- Kategorien kanonisch über `categories.resolve_category` (case-insensitive)
+- Kontakt-Typ `arzt` vs `sonstiges`; Ärzte kopieren BSNR, andere die Telefonnummer
+- Schema-Änderungen idempotent in `contacts.py` / `categories.py` (`ensure_*`), kein Alembic
+- Server-Updates nur über `system_update.py` + `TELEFONBUCH_UPDATE_TOKEN`
+
+## 4. Projektspezifische Ausnahmen vom Core
+- Flaches Modul-Layout (kein `app/`-Paket); Bandit/Ruff scannen Root-Module

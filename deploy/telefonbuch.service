@@ -1,0 +1,28 @@
+[Unit]
+Description=Telefonbuch HTTP+LDAP directory for Ricoh
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/max/Dokumente/Programme/Telefonbuch-main
+Environment=TELEFONBUCH_HOST=0.0.0.0
+Environment=TELEFONBUCH_PORT=5001
+Environment=TELEFONBUCH_LDAP_ENABLED=1
+Environment=TELEFONBUCH_LDAP_PORT=389
+Environment=TELEFONBUCH_LDAP_FALLBACK_PORT=3389
+ExecStart=/home/max/Dokumente/Programme/Telefonbuch-main/venv/bin/python app.py
+# on-failure: Fallback os._exit(1) nach Git-Update startet den Dienst neu
+Restart=on-failure
+RestartSec=3
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+# Git-Update braucht Schreibzugriff im WorkingDirectory; NoNewPrivileges lässt
+# sudo -n systemctl ggf. scheitern — dann greift Exit-Code-1-Fallback.
+NoNewPrivileges=true
+User=max
+Group=max
+# Optional: Environment=TELEFONBUCH_UPDATE_TOKEN=geheim
+
+[Install]
+WantedBy=multi-user.target
