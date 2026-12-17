@@ -294,11 +294,14 @@ def install_update() -> dict[str, Any]:
 
         if proc.returncode != 0:
             detail = (proc.stderr or proc.stdout or "").strip() or f"exit {proc.returncode}"
-            if "password is required" in detail.lower() or "a password is required" in detail.lower():
+            low = detail.lower()
+            if "password is required" in low or "a password is required" in low or "no tty" in low:
                 detail = (
                     "sudo ohne Passwort fehlgeschlagen — /etc/sudoers.d/telefonbuch fehlt "
-                    "oder ist ungültig. Bitte .deb manuell installieren bzw. auf 1.0.6+ upgraden."
+                    "oder ist ungültig. Bitte einmal manuell installieren: "
+                    "sudo apt install -y ./Telefonbuch-*.deb"
                 )
+            logger.error("Update-Install fehlgeschlagen: %s", detail)
             return _set_state(phase="error", error=f"Installation fehlgeschlagen: {detail}")
 
         return _set_state(phase="installed", error=None, available=False)

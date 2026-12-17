@@ -629,23 +629,27 @@ def api_update_apply():
             result = apply_update(channel="dev", target_tag=target_tag, run_schema_init=init_db)
             return jsonify(result)
         except Exception as exc:
+            print(f"Update (git) fehlgeschlagen: {exc}", flush=True)
             return jsonify({"success": False, "message": str(exc)}), 500
 
     try:
         status = deb_updates.check_for_update()
         if not status.get("available"):
-            return jsonify(
-                {
-                    "success": False,
-                    "message": status.get("error") or "Kein neueres .deb-Release verfügbar",
-                }
-            ), 400
+            msg = status.get("error") or "Kein neueres .deb-Release verfügbar"
+            print(f"Update abgebrochen: {msg}", flush=True)
+            return jsonify({"success": False, "message": msg}), 400
         downloaded = deb_updates.download_update()
         if downloaded.get("phase") != "downloaded":
-            return jsonify({"success": False, "message": downloaded.get("error") or "Download fehlgeschlagen"}), 500
+            msg = downloaded.get("error") or "Download fehlgeschlagen"
+            print(f"Update-Download fehlgeschlagen: {msg}", flush=True)
+            return jsonify({"success": False, "message": msg}), 500
         installed = deb_updates.install_update()
         if installed.get("phase") != "installed":
-            return jsonify({"success": False, "message": installed.get("error") or "Install fehlgeschlagen"}), 500
+            msg = installed.get("error") or "Install fehlgeschlagen"
+            print(f"Update-Install fehlgeschlagen: {msg}", flush=True)
+            return jsonify({"success": False, "message": msg}), 500
+        # Neustart erst NACH der HTTP-Antwort (Skript startet den Dienst nicht mehr selbst)
+        trigger_delayed_service_restart(delay=1.0)
         return jsonify(
             {
                 "success": True,
@@ -656,6 +660,7 @@ def api_update_apply():
             }
         )
     except Exception as exc:
+        print(f"Update fehlgeschlagen: {exc}", flush=True)
         return jsonify({"success": False, "message": str(exc)}), 500
 
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installiert ein Telefonbuch-*.deb und startet den Dienst neu.
+# Installiert ein Telefonbuch-*.deb (ohne Dienst-Neustart — macht die App danach selbst).
 # Aufruf: sudo -n /usr/lib/telefonbuch/apply-update.sh /pfad/zum.deb
 set -euo pipefail
 DEB="${1:-}"
@@ -14,12 +14,17 @@ case "$(basename "$DEB")" in
     exit 2
     ;;
 esac
+
+# Für apt lesbar machen (falls Cache nur für telefonbuch)
+install -m 644 -o root -g root "$DEB" /var/cache/telefonbuch/updates/.incoming.deb
+DEB_INSTALL=/var/cache/telefonbuch/updates/.incoming.deb
+
 export DEBIAN_FRONTEND=noninteractive
 if command -v apt-get >/dev/null 2>&1; then
-  apt-get install -y --reinstall "$DEB" || dpkg -i "$DEB"
+  apt-get install -y --reinstall "$DEB_INSTALL" || dpkg -i "$DEB_INSTALL"
 else
-  dpkg -i "$DEB"
+  dpkg -i "$DEB_INSTALL"
 fi
+rm -f "$DEB_INSTALL"
 systemctl daemon-reload || true
-systemctl restart telefonbuch || true
-echo "Telefonbuch-Update installiert."
+echo "Telefonbuch-Paket installiert (Neustart folgt durch die App)."

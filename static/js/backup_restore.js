@@ -305,6 +305,16 @@ function setupSystemUpdateUi() {
     btnCheck.addEventListener('click', () => loadStatus(true));
     if (channelSel) channelSel.addEventListener('change', () => loadStatus(false));
 
+    function dismissLoadingModal(loadingModal) {
+        try {
+            if (loadingModal) loadingModal.hide();
+        } catch (e) { /* ignore */ }
+        document.querySelectorAll('.modal-backdrop').forEach((el) => el.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.removeProperty('overflow');
+        document.body.style.removeProperty('padding-right');
+    }
+
     if (btnApply) {
         btnApply.addEventListener('click', async () => {
             if (!confirm('Software-Update jetzt einspielen? Der Dienst wird danach neu gestartet.')) return;
@@ -334,11 +344,12 @@ function setupSystemUpdateUi() {
                 } catch (parseErr) {
                     data = {success: false, message: 'Ungültige Server-Antwort'};
                 }
-                if (loadingModal) loadingModal.hide();
                 if (!res.ok || !data.success) {
-                    showMessage(data.message || 'Update fehlgeschlagen', 'danger');
+                    const msg = data.message || 'Update fehlgeschlagen';
+                    container.innerHTML = `<div class="alert alert-danger mb-0">${escapeHtml(msg)}</div>`;
+                    showMessage(msg, 'danger');
                     btnApply.disabled = false;
-                    await loadStatus(true);
+                    await loadStatus(false);
                     return;
                 }
                 showMessage(
@@ -347,10 +358,13 @@ function setupSystemUpdateUi() {
                 );
                 container.innerHTML = `<div class="alert alert-success mb-0">${escapeHtml(data.message || 'Update installiert — Neustart…')}</div>`;
             } catch (err) {
-                if (loadingModal) loadingModal.hide();
-                showMessage('Update-Anfrage fehlgeschlagen (ggf. Neustart läuft oder Zeitüberschreitung).', 'warning');
+                const msg = 'Update-Anfrage fehlgeschlagen (ggf. Neustart läuft oder Zeitüberschreitung).';
+                container.innerHTML = `<div class="alert alert-warning mb-0">${escapeHtml(msg)}</div>`;
+                showMessage(msg, 'warning');
                 btnApply.disabled = false;
                 await loadStatus(false);
+            } finally {
+                dismissLoadingModal(loadingModal);
             }
         });
     }
