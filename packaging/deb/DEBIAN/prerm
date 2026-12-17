@@ -1,6 +1,8 @@
 #!/bin/bash
 set -e
-if [ "$1" = "remove" ] || [ "$1" = "upgrade" ]; then
+# Nur bei remove stoppen — bei upgrade würde systemctl stop den laufenden
+# apt/sudo-Update (Kindprozess) mitabschießen und der Dienst bliebe tot.
+if [ "$1" = "remove" ]; then
   if command -v systemctl >/dev/null 2>&1; then
     systemctl stop telefonbuch.service || true
   fi

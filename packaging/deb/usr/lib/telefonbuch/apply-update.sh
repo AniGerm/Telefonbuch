@@ -27,4 +27,7 @@ else
 fi
 rm -f "$DEB_INSTALL"
 systemctl daemon-reload || true
-echo "Telefonbuch-Paket installiert (Neustart folgt durch die App)."
+# Sicherstellen, dass der Dienst nach dem Paket-Upgrade wieder läuft
+# (falls prerm/systemd den alten Prozess beendet hat).
+systemctl start telefonbuch.service || systemctl restart telefonbuch.service || true
+echo "Telefonbuch-Paket installiert."

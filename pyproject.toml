@@ -1,6 +1,6 @@
 [project]
 name = "telefonbuch"
-version = "1.0.12"
+version = "1.0.13"
 description = "Praxis-Telefonbuch mit LDAP/vCard für Ricoh und LAN-Fax"
 readme = "README.md"
 requires-python = ">=3.12"
