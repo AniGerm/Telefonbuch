@@ -475,6 +475,33 @@ def manage_fachrichtungen():
     return render_template("manage_fachrichtungen.html", fachrichtungen=fachrichtungen)
 
 
+@app.route("/api/fachrichtung/<int:fachrichtung_id>/contacts")
+def api_fachrichtung_contacts(fachrichtung_id):
+    conn = connect_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, name FROM fachrichtungen WHERE id = ?", (fachrichtung_id,))
+    row = cursor.fetchone()
+    if not row:
+        conn.close()
+        return jsonify({"success": False, "message": "Kategorie nicht gefunden"}), 404
+    category_id, category_name = row[0], row[1]
+    cursor.execute(
+        f"SELECT {CONTACT_SELECT} FROM doctors WHERE LOWER(fachrichtung) = LOWER(?) ORDER BY name",
+        (category_name,),
+    )
+    contacts = [contact_from_row(r) for r in cursor.fetchall()]
+    conn.close()
+    return jsonify(
+        {
+            "success": True,
+            "category_id": category_id,
+            "category_name": category_name,
+            "contacts": contacts,
+            "contact_count": len(contacts),
+        }
+    )
+
+
 @app.route("/add_fachrichtung", methods=["POST"])
 def add_fachrichtung():
     payload = request.json or {}

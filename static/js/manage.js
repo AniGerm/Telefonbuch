@@ -325,6 +325,21 @@ function setupTableEditing() {
         });
     });
 
+    // Deep-Link aus Kategorien-Popup: /manage?edit=123
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get('edit');
+    if (editId) {
+        const row = document.querySelector(`#doctorsTable tr[data-id="${editId}"]`);
+        const btn = row && row.querySelector(`.edit-btn[data-id="${editId}"]`);
+        if (row && btn) {
+            row.scrollIntoView({behavior: 'smooth', block: 'center'});
+            toggleEdit(row, editId);
+            params.delete('edit');
+            const next = params.toString();
+            window.history.replaceState({}, '', next ? `/manage?${next}` : '/manage');
+        }
+    }
+
     // Delete buttons
     document.querySelectorAll('.delete-btn').forEach(btn => {
         btn.addEventListener('click', function() {
