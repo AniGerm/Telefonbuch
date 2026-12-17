@@ -1,2 +1,5 @@
 # Erlaubt dem Dienst-User nur Update-Skript und Dienst-Neustart ohne Passwort.
-telefonbuch ALL=(root) NOPASSWD: /usr/lib/telefonbuch/apply-update.sh, /bin/systemctl restart telefonbuch, /usr/bin/systemctl restart telefonbuch
+Defaults:telefonbuch !requiretty
+telefonbuch ALL=(root) NOPASSWD: /usr/lib/telefonbuch/apply-update.sh *
+telefonbuch ALL=(root) NOPASSWD: /bin/systemctl restart telefonbuch
+telefonbuch ALL=(root) NOPASSWD: /usr/bin/systemctl restart telefonbuch

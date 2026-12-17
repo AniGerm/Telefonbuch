@@ -185,12 +185,21 @@ def check_for_update() -> dict[str, Any]:
 
 def _cache_dir() -> Path:
     raw = getattr(config, "UPDATE_CACHE_DIR", None) or os.environ.get("TELEFONBUCH_UPDATE_CACHE")
-    path = Path(raw) if raw else Path("/var/cache/telefonbuch/updates")
-    if not path.exists():
-        # Dev-Fallback
-        path = Path(__file__).resolve().parent / "backups" / "updates"
-    path.mkdir(parents=True, exist_ok=True)
-    return path
+    candidates: list[Path] = []
+    if raw:
+        candidates.append(Path(raw))
+    candidates.append(Path("/var/cache/telefonbuch/updates"))
+    candidates.append(Path(__file__).resolve().parent / "backups" / "updates")
+    for path in candidates:
+        try:
+            path.mkdir(parents=True, exist_ok=True)
+            probe = path / ".write-test"
+            probe.write_text("ok", encoding="utf-8")
+            probe.unlink(missing_ok=True)
+            return path
+        except OSError:
+            continue
+    raise RuntimeError("Kein beschreibbares Update-Cache-Verzeichnis gefunden")
 
 
 def download_update() -> dict[str, Any]:
@@ -241,10 +250,6 @@ def download_update() -> dict[str, Any]:
         return _set_state(phase="error", error=str(exc), download_path=None)
 
 
-def _shell_quote(value: str) -> str:
-    return "'" + value.replace("'", "'\\''") + "'"
-
-
 def install_update() -> dict[str, Any]:
     status = get_status()
     path = status.get("download_path")
@@ -255,19 +260,8 @@ def install_update() -> dict[str, Any]:
     if not DEB_NAME_RE.match(Path(deb_path).name):
         return _set_state(phase="error", error="Ungültiger Paketname")
 
-    _set_state(phase="installing", error=None)
-    log_path = _cache_dir() / "install-update.log"
     helper = APPLY_UPDATE if APPLY_UPDATE.is_file() else None
-
-    if helper:
-        script = f"""#!/bin/bash
-trap '' HUP
-exec >>{_shell_quote(str(log_path))} 2>&1
-echo "==== $(date -Is) telefonbuch update ===="
-# sudoers.d/telefonbuch erlaubt NOPASSWD nur für apply-update.sh
-sudo -n {_shell_quote(str(helper))} {_shell_quote(deb_path)}
-"""
-    else:
+    if not helper:
         return _set_state(
             phase="error",
             error=(
@@ -276,16 +270,39 @@ sudo -n {_shell_quote(str(helper))} {_shell_quote(deb_path)}
             ),
         )
 
+    _set_state(phase="installing", error=None)
+    log_path = _cache_dir() / "install-update.log"
+    cmd = ["sudo", "-n", str(helper), deb_path]
     try:
-        script_path = _cache_dir() / "run-install.sh"
-        script_path.write_text(script, encoding="utf-8")
-        script_path.chmod(0o700)
-        subprocess.Popen(  # noqa: S603
-            ["/bin/bash", str(script_path)],
-            start_new_session=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+        proc = subprocess.run(  # noqa: S603
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=300,
+            check=False,
         )
-        return _set_state(phase="installing", error=None)
+        log_body = (
+            f"==== {time.strftime('%Y-%m-%dT%H:%M:%S')} telefonbuch update ====\n"
+            f"$ {' '.join(cmd)}\n"
+            f"exit={proc.returncode}\n"
+            f"{proc.stdout or ''}\n{proc.stderr or ''}\n"
+        )
+        try:
+            log_path.write_text(log_body, encoding="utf-8")
+        except OSError:
+            logger.warning("Update-Log konnte nicht geschrieben werden: %s", log_path)
+
+        if proc.returncode != 0:
+            detail = (proc.stderr or proc.stdout or "").strip() or f"exit {proc.returncode}"
+            if "password is required" in detail.lower() or "a password is required" in detail.lower():
+                detail = (
+                    "sudo ohne Passwort fehlgeschlagen — /etc/sudoers.d/telefonbuch fehlt "
+                    "oder ist ungültig. Bitte .deb manuell installieren bzw. auf 1.0.6+ upgraden."
+                )
+            return _set_state(phase="error", error=f"Installation fehlgeschlagen: {detail}")
+
+        return _set_state(phase="installed", error=None, available=False)
+    except subprocess.TimeoutExpired:
+        return _set_state(phase="error", error="Installation hat das Zeitlimit überschritten")
     except Exception as exc:  # noqa: BLE001
         return _set_state(phase="error", error=str(exc))

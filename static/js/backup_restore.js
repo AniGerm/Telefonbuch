@@ -309,6 +309,15 @@ function setupSystemUpdateUi() {
         btnApply.addEventListener('click', async () => {
             if (!confirm('Software-Update jetzt einspielen? Der Dienst wird danach neu gestartet.')) return;
             btnApply.disabled = true;
+            const loadingEl = document.getElementById('loadingModal');
+            const loadingText = document.getElementById('loadingText');
+            let loadingModal = null;
+            if (loadingEl && window.bootstrap) {
+                if (loadingText) loadingText.textContent = 'Update wird heruntergeladen und installiert…';
+                loadingModal = bootstrap.Modal.getOrCreateInstance(loadingEl);
+                loadingModal.show();
+            }
+            container.innerHTML = '<div class="alert alert-info mb-0">Update läuft — bitte warten…</div>';
             try {
                 const body = {
                     channel: channelSel ? channelSel.value : 'stable',
@@ -319,15 +328,29 @@ function setupSystemUpdateUi() {
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify(body),
                 });
-                const data = await res.json();
+                let data = {};
+                try {
+                    data = await res.json();
+                } catch (parseErr) {
+                    data = {success: false, message: 'Ungültige Server-Antwort'};
+                }
+                if (loadingModal) loadingModal.hide();
                 if (!res.ok || !data.success) {
                     showMessage(data.message || 'Update fehlgeschlagen', 'danger');
                     btnApply.disabled = false;
+                    await loadStatus(true);
                     return;
                 }
-                showMessage(data.message || `Update auf ${data.new_version || 'neue Version'} — Dienst startet neu…`, 'success');
+                showMessage(
+                    data.message || `Update auf ${data.new_version || 'neue Version'} — Dienst startet neu…`,
+                    'success'
+                );
+                container.innerHTML = `<div class="alert alert-success mb-0">${escapeHtml(data.message || 'Update installiert — Neustart…')}</div>`;
             } catch (err) {
-                showMessage('Update-Anfrage fehlgeschlagen (ggf. Neustart läuft).', 'warning');
+                if (loadingModal) loadingModal.hide();
+                showMessage('Update-Anfrage fehlgeschlagen (ggf. Neustart läuft oder Zeitüberschreitung).', 'warning');
+                btnApply.disabled = false;
+                await loadStatus(false);
             }
         });
     }

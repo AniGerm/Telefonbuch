@@ -644,7 +644,7 @@ def api_update_apply():
         if downloaded.get("phase") != "downloaded":
             return jsonify({"success": False, "message": downloaded.get("error") or "Download fehlgeschlagen"}), 500
         installed = deb_updates.install_update()
-        if installed.get("phase") == "error":
+        if installed.get("phase") != "installed":
             return jsonify({"success": False, "message": installed.get("error") or "Install fehlgeschlagen"}), 500
         return jsonify(
             {
@@ -652,7 +652,7 @@ def api_update_apply():
                 "mode": "deb",
                 "new_version": status.get("latest_version"),
                 "restarting": True,
-                "message": "Update wird installiert. Der Dienst startet danach neu — kein Extra-Passwort nötig.",
+                "message": "Update installiert. Der Dienst startet neu…",
             }
         )
     except Exception as exc:

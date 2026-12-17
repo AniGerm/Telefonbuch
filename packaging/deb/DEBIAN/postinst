@@ -41,6 +41,12 @@ fi
 if [[ -f /etc/sudoers.d/telefonbuch ]]; then
   chmod 440 /etc/sudoers.d/telefonbuch
   chown root:root /etc/sudoers.d/telefonbuch
+  if command -v visudo >/dev/null 2>&1; then
+    visudo -cf /etc/sudoers.d/telefonbuch || {
+      echo "Warnung: /etc/sudoers.d/telefonbuch ist ungültig — wird entfernt." >&2
+      rm -f /etc/sudoers.d/telefonbuch
+    }
+  fi
 fi
 
 # APP_VERSION bei Updates aktualisieren
