@@ -2,11 +2,11 @@ import os
 import shutil
 import sqlite3
 import time
-from datetime import datetime
 
 from flask import Flask, Response, jsonify, render_template, request, send_file
 from werkzeug.utils import secure_filename
 
+import auto_backup
 import config
 import github_deb_updates as deb_updates
 from categories import (
@@ -52,10 +52,14 @@ if hasattr(config, "TEMPLATES_AUTO_RELOAD") and config.TEMPLATES_AUTO_RELOAD:
     app.config["TEMPLATES_AUTO_RELOAD"] = True
 
 
-# Template-Kontext für Offline-Modus
+# Template-Kontext für Offline-Modus / Footer
 @app.context_processor
 def inject_config():
-    return {"OFFLINE_MODE": getattr(config, "OFFLINE_MODE", False)}
+    return {
+        "OFFLINE_MODE": getattr(config, "OFFLINE_MODE", False),
+        "APP_VERSION": getattr(config, "APP_VERSION", "0.0.0"),
+        "RELEASE_DATE": getattr(config, "RELEASE_DATE", ""),
+    }
 
 
 def init_db():
@@ -679,21 +683,48 @@ def backup_restore():
     return render_template("backup_restore.html")
 
 
+@app.route("/api/backup/status")
+def api_backup_status():
+    return jsonify(auto_backup.status())
+
+
+@app.route("/api/backup/settings", methods=["GET", "POST"])
+def api_backup_settings():
+    if request.method == "GET":
+        return jsonify({"success": True, **auto_backup.status()})
+
+    payload = request.get_json(silent=True) or {}
+    current = auto_backup.load_settings()
+    try:
+        keep = payload.get("keep_count", current.keep_count)
+        interval = payload.get("interval_hours", current.interval_hours)
+        updated = auto_backup.BackupSettings(
+            enabled=bool(payload.get("enabled", current.enabled)),
+            backup_dir=str(payload.get("backup_dir", current.backup_dir) or current.backup_dir),
+            keep_count=int(keep),
+            interval_hours=float(interval),
+        )
+        saved = auto_backup.save_settings(updated)
+        removed = auto_backup.cleanup_old_backups(saved.keep_count, saved.backup_dir)
+        return jsonify({"success": True, "settings": saved.__dict__, "removed": removed})
+    except (TypeError, ValueError, OSError) as exc:
+        return jsonify({"success": False, "message": str(exc)}), 400
+
+
+@app.route("/api/backup/run", methods=["POST"])
+def api_backup_run():
+    try:
+        result = auto_backup.create_backup(prefix="Telefonbuch_Backup", cleanup=True)
+        return jsonify(result)
+    except Exception as exc:  # noqa: BLE001
+        return jsonify({"success": False, "message": str(exc)}), 500
+
+
 @app.route("/create_backup")
 def create_backup():
     try:
-        # Backup-Ordner erstellen falls nicht vorhanden
-        os.makedirs("backups", exist_ok=True)
-
-        # Backup-Dateiname mit Zeitstempel
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        backup_filename = f"Telefonbuch_Backup_{timestamp}.db"
-        backup_path = os.path.join("backups", backup_filename)
-
-        # Datenbank kopieren
-        shutil.copy2("bsnr_database.db", backup_path)
-
-        return send_file(backup_path, as_attachment=True, download_name=backup_filename)
+        result = auto_backup.create_backup(prefix="Telefonbuch_Backup", cleanup=True)
+        return send_file(result["path"], as_attachment=True, download_name=result["name"])
     except Exception as e:
         return jsonify({"success": False, "message": str(e)})
 
@@ -709,21 +740,19 @@ def restore_backup():
 
     if file and file.filename.endswith(".db"):
         try:
-            # Aktuelles Backup der bestehenden Datenbank erstellen
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            backup_current = f"bsnr_database_backup_before_restore_{timestamp}.db"
-            shutil.copy2("bsnr_database.db", backup_current)
+            db_path = auto_backup.database_path()
+            backup_current = None
+            if db_path.is_file():
+                result = auto_backup.create_backup(prefix="Telefonbuch_Backup", cleanup=True)
+                backup_current = result.get("name")
 
-            # Neue Datenbank speichern
             secure_filename(file.filename or "restore.db")
             temp_path = os.path.join("temp_restore.db")
             file.save(temp_path)
 
-            # Validierung: Prüfen ob es eine gültige SQLite-Datenbank ist
             try:
                 test_conn = sqlite3.connect(temp_path)
                 test_cursor = test_conn.cursor()
-                # Prüfen ob doctors Tabelle existiert
                 test_cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='doctors'")
                 if not test_cursor.fetchone():
                     test_conn.close()
@@ -737,19 +766,14 @@ def restore_backup():
                     os.remove(temp_path)
                 return jsonify({"success": False, "message": "Ungültige SQLite-Datei"})
 
-            # Ersetze die aktuelle Datenbank
-            shutil.move(temp_path, "bsnr_database.db")
+            shutil.move(temp_path, str(db_path))
             init_db()
-
-            # STANDARD_FACHRICHTUNGEN aus der Datenbank neu laden
             reload_fachrichtungen_from_db()
 
-            return jsonify(
-                {
-                    "success": True,
-                    "message": f"Datenbank erfolgreich wiederhergestellt. Backup der alten Version: {backup_current}",
-                }
-            )
+            msg = "Datenbank erfolgreich wiederhergestellt."
+            if backup_current:
+                msg += f" Backup der alten Version: {backup_current}"
+            return jsonify({"success": True, "message": msg})
 
         except Exception as e:
             return jsonify({"success": False, "message": f"Fehler beim Wiederherstellen: {str(e)}"})
@@ -779,13 +803,13 @@ def reset_database():
     if (payload.get("confirm") or "").lower() != "ja":
         return jsonify({"success": False, "message": 'Bestätigung fehlt: JSON {"confirm": "ja"} senden.'}), 400
 
-    # Backup der aktuellen DB anlegen (falls vorhanden & nicht deaktiviert)
-    if os.path.exists("bsnr_database.db") and request.args.get("backup", "1") != "0":
-        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-        backup_name = f"bsnr_database_backup_before_reset_{ts}.db"
-        shutil.copy2("bsnr_database.db", backup_name)
-    else:
-        backup_name = None
+    backup_name = None
+    db_path = auto_backup.database_path()
+    if db_path.is_file() and request.args.get("backup", "1") != "0":
+        try:
+            backup_name = auto_backup.create_backup(prefix="Telefonbuch_Backup", cleanup=True).get("name")
+        except Exception as exc:  # noqa: BLE001
+            return jsonify({"success": False, "message": f"Backup vor Reset fehlgeschlagen: {exc}"}), 500
 
     # Tabellen leeren & neu befüllen
     conn = connect_db()
@@ -813,8 +837,10 @@ def reset_database():
 
 if __name__ == "__main__":
     init_db()
+    auto_backup.start_scheduler()
     print("Telefonbuch startet...")
     print(f"Web: http://localhost:{config.PORT}")
+    print(f"Version {config.APP_VERSION} ({config.RELEASE_DATE})")
     if config.HOST == "127.0.0.1":
         print("Lokaler HTTP-Modus")
     else:

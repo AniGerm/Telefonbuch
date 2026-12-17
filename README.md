@@ -8,7 +8,7 @@ Kontakte im Browser pflegen. Dieselbe SQLite-Datenbank wird als **LDAP-Verzeichn
 2. Installieren:
 
 ```bash
-sudo apt install -y ./Telefonbuch-1.0.2-amd64.deb
+sudo apt install -y ./Telefonbuch-1.0.3-amd64.deb
 # oder:
 sudo dpkg -i Telefonbuch-*-amd64.deb
 sudo apt-get install -f -y
@@ -53,6 +53,16 @@ Unter **Backup & Restore**:
 - Kanal **Git (Entwickler)**: nur bei Git-Klon.
 
 Einspielen braucht das Update-Passwort (`TELEFONBUCH_UPDATE_TOKEN`).
+
+## Automatische Backups
+
+Unter **Backup & Restore** einstellbar:
+
+- Verzeichnis (Standard: `/var/lib/telefonbuch/backups` bzw. `./backups`)
+- Anzahl zu behaltender Backups (ältere werden gelöscht)
+- Intervall in Stunden
+
+Alternativ per Umgebung: `TELEFONBUCH_BACKUP_DIR`, `TELEFONBUCH_BACKUP_KEEP`, `TELEFONBUCH_BACKUP_INTERVAL_HOURS`, `TELEFONBUCH_BACKUP_AUTO`.
 
 ## Ricoh IM 350F
 

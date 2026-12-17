@@ -103,8 +103,127 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    setupAutoBackupUi();
     setupSystemUpdateUi();
 });
+
+function setupAutoBackupUi() {
+    const form = document.getElementById('autoBackupForm');
+    const listEl = document.getElementById('backupList');
+    const hintEl = document.getElementById('backupStatusHint');
+    const btnNow = document.getElementById('btnBackupNow');
+    if (!form || !listEl) return;
+
+    const enabledEl = document.getElementById('backupEnabled');
+    const dirEl = document.getElementById('backupDir');
+    const keepEl = document.getElementById('backupKeep');
+    const intervalEl = document.getElementById('backupInterval');
+
+    function formatBytes(n) {
+        const v = Number(n) || 0;
+        if (v < 1024) return `${v} B`;
+        if (v < 1024 * 1024) return `${(v / 1024).toFixed(1)} KB`;
+        return `${(v / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function renderList(data) {
+        const backups = (data && data.backups) || [];
+        const settings = (data && data.settings) || {};
+        if (hintEl) {
+            const next = data && data.next_due_at
+                ? new Date(data.next_due_at * 1000).toLocaleString('de-DE')
+                : '–';
+            hintEl.textContent = settings.enabled
+                ? `${backups.length} Datei(en) · nächstes Auto-Backup ca. ${next}`
+                : `${backups.length} Datei(en) · Auto-Backup aus`;
+        }
+        if (!backups.length) {
+            listEl.innerHTML = '<p class="text-muted mb-0">Noch keine Backups im Verzeichnis.</p>';
+            return;
+        }
+        const rows = backups.slice(0, 20).map((b) => {
+            const when = b.mtime_iso ? new Date(b.mtime * 1000).toLocaleString('de-DE') : '';
+            return `<tr><td class="font-monospace">${escapeHtml(b.name)}</td><td>${escapeHtml(when)}</td><td>${formatBytes(b.size)}</td></tr>`;
+        }).join('');
+        listEl.innerHTML = `<div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Datei</th><th>Datum</th><th>Größe</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+
+    function escapeHtml(value) {
+        return String(value || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    async function loadStatus() {
+        try {
+            const res = await fetch('/api/backup/status');
+            const data = await res.json();
+            const s = data.settings || {};
+            if (enabledEl) enabledEl.checked = !!s.enabled;
+            if (dirEl) dirEl.value = s.backup_dir || '';
+            if (keepEl) keepEl.value = s.keep_count || 10;
+            if (intervalEl) intervalEl.value = s.interval_hours || 24;
+            renderList(data);
+        } catch (err) {
+            listEl.innerHTML = '<div class="alert alert-danger mb-0">Backup-Status konnte nicht geladen werden.</div>';
+        }
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            const res = await fetch('/api/backup/settings', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    enabled: enabledEl ? enabledEl.checked : true,
+                    backup_dir: dirEl ? dirEl.value.trim() : '',
+                    keep_count: keepEl ? Number(keepEl.value) : 10,
+                    interval_hours: intervalEl ? Number(intervalEl.value) : 24,
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                showMessage(data.message || 'Speichern fehlgeschlagen', 'danger');
+                return;
+            }
+            const removed = (data.removed || []).length;
+            showMessage(
+                removed
+                    ? `Einstellungen gespeichert. ${removed} ältere Backup(s) entfernt.`
+                    : 'Einstellungen gespeichert.',
+                'success'
+            );
+            await loadStatus();
+        } catch (err) {
+            showMessage('Netzwerkfehler beim Speichern', 'danger');
+        }
+    });
+
+    if (btnNow) {
+        btnNow.addEventListener('click', async () => {
+            btnNow.disabled = true;
+            try {
+                const res = await fetch('/api/backup/run', {method: 'POST'});
+                const data = await res.json();
+                if (!res.ok || data.success === false) {
+                    showMessage(data.message || 'Backup fehlgeschlagen', 'danger');
+                } else {
+                    showMessage(`Backup erstellt: ${data.name || ''}`, 'success');
+                    await loadStatus();
+                }
+            } catch (err) {
+                showMessage('Netzwerkfehler beim Backup', 'danger');
+            } finally {
+                btnNow.disabled = false;
+            }
+        });
+    }
+
+    loadStatus();
+}
 
 function setupSystemUpdateUi() {
     const container = document.getElementById('systemUpdateContainer');

@@ -7,6 +7,15 @@ LDAP/vCard-Netzwerkdienst für Ricoh IM 350F und LAN-Fax.
 import os
 from pathlib import Path
 
+_ROOT = Path(__file__).resolve().parent
+_version_file = _ROOT / "VERSION"
+APP_VERSION = (
+    (os.environ.get("APP_VERSION") or "").strip()
+    or (_version_file.read_text(encoding="utf-8").strip() if _version_file.is_file() else "0.0.0")
+).lstrip("vV")
+# Anzeige im Footer (bei jedem Release aktualisieren)
+RELEASE_DATE = os.environ.get("TELEFONBUCH_RELEASE_DATE", "17.12.2026")
+
 # Entwicklung (Debug-Modus). .deb setzt TELEFONBUCH_DEBUG=0 in /etc/telefonbuch.env
 DEBUG = os.environ.get("TELEFONBUCH_DEBUG", "1") not in ("0", "false", "False", "no")
 
@@ -43,3 +52,9 @@ UPDATE_SERVICE_NAME = os.environ.get("TELEFONBUCH_SERVICE_NAME", "telefonbuch")
 UPDATE_CACHE_DIR = os.environ.get("TELEFONBUCH_UPDATE_CACHE", "")
 GITHUB_REPO = os.environ.get("TELEFONBUCH_GITHUB_REPO", "AniGerm/Telefonbuch")
 GITHUB_TOKEN = os.environ.get("TELEFONBUCH_GITHUB_TOKEN", "") or os.environ.get("GITHUB_TOKEN", "")
+
+# Auto-Backup (UI kann Werte in backup_settings.json überschreiben)
+BACKUP_DIR = os.environ.get("TELEFONBUCH_BACKUP_DIR", "")
+BACKUP_KEEP = int(os.environ.get("TELEFONBUCH_BACKUP_KEEP", "10") or "10")
+BACKUP_INTERVAL_HOURS = float(os.environ.get("TELEFONBUCH_BACKUP_INTERVAL_HOURS", "24") or "24")
+BACKUP_AUTO = os.environ.get("TELEFONBUCH_BACKUP_AUTO", "1") not in ("0", "false", "False", "no")

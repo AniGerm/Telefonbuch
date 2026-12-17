@@ -89,6 +89,55 @@
             </div>
         </div>
 
+        <!-- Auto-Backup -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-success">
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-clock"></i> Automatische Backups</h5>
+                        <button type="button" class="btn btn-sm btn-light" id="btnBackupNow">
+                            <i class="fas fa-save"></i> Jetzt sichern
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-3">
+                            Regelmäßige Sicherungen im gewählten Verzeichnis. Ältere Dateien werden
+                            automatisch gelöscht, sobald die Maximalanzahl überschritten wird.
+                        </p>
+                        <form id="autoBackupForm" class="row g-3">
+                            <div class="col-md-3">
+                                <div class="form-check form-switch mt-4">
+                                    <input class="form-check-input" type="checkbox" id="backupEnabled" checked>
+                                    <label class="form-check-label" for="backupEnabled">Auto-Backup aktiv</label>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="backupDir" class="form-label">Backup-Verzeichnis</label>
+                                <input type="text" class="form-control font-monospace" id="backupDir" placeholder="/var/lib/telefonbuch/backups">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="backupKeep" class="form-label">Behalten</label>
+                                <input type="number" class="form-control" id="backupKeep" min="1" max="500" value="10">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="backupInterval" class="form-label">Intervall (Std.)</label>
+                                <input type="number" class="form-control" id="backupInterval" min="0.25" max="720" step="0.25" value="24">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success me-2">
+                                    <i class="fas fa-check"></i> Einstellungen speichern
+                                </button>
+                                <span id="backupStatusHint" class="text-muted small"></span>
+                            </div>
+                        </form>
+                        <hr>
+                        <h6 class="mb-2">Vorhandene Backups</h6>
+                        <div id="backupList" class="small text-muted">Lade Liste…</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Software-Update -->
         <div class="row mb-4">
             <div class="col-12">

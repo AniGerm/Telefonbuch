@@ -6,7 +6,6 @@ import logging
 import os
 import re
 import shutil
-import sqlite3
 import subprocess
 import threading
 import time
@@ -197,30 +196,12 @@ def get_git_info(channel: str = "stable", *, fetch_remote: bool = True) -> dict[
 
 
 def create_db_backup() -> str | None:
-    db_path = REPO_ROOT / getattr(config, "DATABASE_NAME", "bsnr_database.db")
-    if not db_path.exists():
-        return None
-
-    backup_dir = REPO_ROOT / "backups"
     try:
-        backup_dir.mkdir(parents=True, exist_ok=True)
-    except OSError as exc:
-        logger.warning("Backup-Verzeichnis konnte nicht erstellt werden: %s", exc)
-        return None
+        from auto_backup import create_backup
 
-    stamp = time.strftime("%Y%m%d-%H%M%S")
-    backup_path = backup_dir / f"telefonbuch-pre-update-{stamp}.db"
-    try:
-        src = sqlite3.connect(str(db_path))
-        dst = sqlite3.connect(str(backup_path))
-        try:
-            with dst:
-                src.backup(dst)
-        finally:
-            dst.close()
-            src.close()
-        logger.info("Datenbank-Backup erstellt: %s", backup_path)
-        return str(backup_path)
+        result = create_backup(prefix="telefonbuch-pre-update", cleanup=True)
+        path = result.get("path")
+        return str(path) if path else None
     except Exception as exc:  # noqa: BLE001
         logger.warning("Datenbank-Backup fehlgeschlagen: %s", exc)
         return None

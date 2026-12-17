@@ -31,7 +31,7 @@ OPT="$PKG_ROOT/opt/telefonbuch"
 mkdir -p "$OPT"
 for item in \
   app.py categories.py contacts.py config.py system_update.py github_deb_updates.py \
-  ldap_directory.py ldap_server.py vcard.py \
+  auto_backup.py ldap_directory.py ldap_server.py vcard.py \
   requirements.txt VERSION README.md \
   templates static deploy; do
   if [[ -e "$ROOT/$item" ]]; then
