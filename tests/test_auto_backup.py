@@ -85,6 +85,20 @@ class BackupRetentionTests(unittest.TestCase):
         self.assertTrue(auto_backup.BACKUP_NAME_RE.match("telefonbuch-pre-update-20261217-143000.db"))
         self.assertFalse(auto_backup.BACKUP_NAME_RE.match("random.db"))
 
+    def test_status_next_due_not_epoch_without_backups(self) -> None:
+        backup_dir = self.dir / "empty-backups"
+        auto_backup.save_settings(
+            auto_backup.BackupSettings(
+                enabled=True,
+                backup_dir=str(backup_dir),
+                keep_count=5,
+                interval_hours=24,
+            )
+        )
+        st = auto_backup.status()
+        self.assertTrue(st["overdue"])
+        self.assertGreater(st["next_due_at"], 1_000_000_000)
+
 
 if __name__ == "__main__":
     unittest.main()

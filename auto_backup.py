@@ -251,16 +251,21 @@ def status() -> dict[str, Any]:
     settings = load_settings()
     backups = list_managed_backups(settings.backup_dir)
     latest = backups[0] if backups else None
+    now = time.time()
     next_due: float | None = None
+    overdue = False
     if settings.enabled:
-        base = float(latest["mtime"]) if latest else 0.0
-        next_due = base + settings.interval_hours * 3600.0
+        # Ohne Backups: sofort fällig (nicht Epoch 1970)
+        next_due = float(latest["mtime"]) + settings.interval_hours * 3600.0 if latest else now
+        overdue = next_due <= now
     return {
         "settings": asdict(settings),
         "backups": backups,
         "backup_count": len(backups),
         "latest": latest,
         "next_due_at": next_due,
+        "overdue": overdue,
+        "now": now,
         "database": str(database_path()),
         "settings_file": str(settings_path()),
     }

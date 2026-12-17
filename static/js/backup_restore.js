@@ -130,12 +130,17 @@ function setupAutoBackupUi() {
         const backups = (data && data.backups) || [];
         const settings = (data && data.settings) || {};
         if (hintEl) {
-            const next = data && data.next_due_at
-                ? new Date(data.next_due_at * 1000).toLocaleString('de-DE')
-                : '–';
-            hintEl.textContent = settings.enabled
-                ? `${backups.length} Datei(en) · nächstes Auto-Backup ca. ${next}`
-                : `${backups.length} Datei(en) · Auto-Backup aus`;
+            let scheduleHint = '–';
+            if (settings.enabled) {
+                if (!backups.length || data.overdue) {
+                    scheduleHint = 'nächstes Auto-Backup: jetzt fällig (beim nächsten Prüflauf)';
+                } else if (data.next_due_at) {
+                    scheduleHint = `nächstes Auto-Backup ca. ${new Date(data.next_due_at * 1000).toLocaleString('de-DE')}`;
+                }
+            } else {
+                scheduleHint = 'Auto-Backup aus';
+            }
+            hintEl.textContent = `${backups.length} Datei(en) · ${scheduleHint}`;
         }
         if (!backups.length) {
             listEl.innerHTML = '<p class="text-muted mb-0">Noch keine Backups im Verzeichnis.</p>';
