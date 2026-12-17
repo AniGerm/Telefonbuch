@@ -121,15 +121,13 @@
                                                 <button class="btn btn-sm btn-outline-secondary cancel-fachrichtung" style="display: none;" title="Abbrechen">
                                                     <i class="fas fa-times"></i>
                                                 </button>
-                                                {% if fachrichtung[3] > 0 %}
-                                                    <button class="btn btn-sm btn-outline-warning delete-fachrichtung" title="Löschen ({{ fachrichtung[3] }} Kontakte verwenden diese Kategorie)">
-                                                        <i class="fas fa-exclamation-triangle"></i>
-                                                    </button>
-                                                {% else %}
-                                                    <button class="btn btn-sm btn-outline-danger delete-fachrichtung" title="Löschen">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                {% endif %}
+                                                <button
+                                                    class="btn btn-sm {% if fachrichtung[3] > 0 %}btn-outline-warning{% else %}btn-outline-danger{% endif %} delete-fachrichtung"
+                                                    title="{% if fachrichtung[3] > 0 %}Löschen ({{ fachrichtung[3] }} Kontakte){% else %}Löschen{% endif %}"
+                                                    data-contact-count="{{ fachrichtung[3] }}"
+                                                >
+                                                    <i class="fas {% if fachrichtung[3] > 0 %}fa-exclamation-triangle{% else %}fa-trash{% endif %}"></i>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -167,10 +165,18 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <p>Möchten Sie die Kategorie "<strong id="deleteFachrichtungName"></strong>" wirklich löschen?</p>
-                    <div class="alert alert-warning">
+                    <p>Möchten Sie die Kategorie „<strong id="deleteFachrichtungName"></strong>“ wirklich löschen?</p>
+                    <div id="deleteFachrichtungEmptyHint" class="alert alert-info mb-0">
                         <i class="fas fa-info-circle"></i>
-                        <strong>Hinweis:</strong> Kategorien, die von Kontakten verwendet werden, können nicht gelöscht werden.
+                        Die Kategorie ist leer und kann gefahrlos entfernt werden.
+                    </div>
+                    <div id="deleteFachrichtungContactsHint" class="alert alert-danger d-none mb-0">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Achtung:</strong> Diese Kategorie enthält
+                        <strong id="deleteFachrichtungContactCount">0</strong> Kontakt(e).
+                        Wenn Sie fortfahren, werden <strong>die Kategorie und alle zugehörigen Kontakte
+                        unwiderruflich gelöscht</strong>.
+                        <div id="deleteFachrichtungContactPreview" class="small mt-2"></div>
                     </div>
                 </div>
                 <div class="modal-footer">

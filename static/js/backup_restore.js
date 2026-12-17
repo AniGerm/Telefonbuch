@@ -352,17 +352,22 @@ function setupSystemUpdateUi() {
                     await loadStatus(false);
                     return;
                 }
-                showMessage(
-                    data.message || `Update auf ${data.new_version || 'neue Version'} — Dienst startet neu…`,
-                    'success'
-                );
-                container.innerHTML = `<div class="alert alert-success mb-0">${escapeHtml(data.message || 'Update installiert — Neustart…')}</div>`;
+                const okMsg = data.message || `Update auf ${data.new_version || 'neue Version'} — Dienst startet neu…`;
+                showMessage(okMsg, 'success');
+                container.innerHTML = `<div class="alert alert-success mb-0">${escapeHtml(okMsg)} Seite wird gleich neu geladen…</div>`;
+                // Dienst-Neustart abwarten, dann UI mit neuer Version laden
+                setTimeout(() => {
+                    window.location.reload();
+                }, 3500);
             } catch (err) {
                 const msg = 'Update-Anfrage fehlgeschlagen (ggf. Neustart läuft oder Zeitüberschreitung).';
                 container.innerHTML = `<div class="alert alert-warning mb-0">${escapeHtml(msg)}</div>`;
                 showMessage(msg, 'warning');
                 btnApply.disabled = false;
-                await loadStatus(false);
+                // Nach Verbindungsabbruch durch Neustart: kurz warten und neu laden
+                setTimeout(() => {
+                    window.location.reload();
+                }, 4000);
             } finally {
                 dismissLoadingModal(loadingModal);
             }

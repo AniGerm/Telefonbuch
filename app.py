@@ -527,41 +527,61 @@ def update_fachrichtung(fachrichtung_id):
 
 @app.route("/delete_fachrichtung/<int:fachrichtung_id>", methods=["DELETE"])
 def delete_fachrichtung(fachrichtung_id):
+    payload = request.get_json(silent=True) or {}
+    delete_contacts = bool(payload.get("delete_contacts")) or (request.args.get("delete_contacts") or "") in (
+        "1",
+        "true",
+        "yes",
+    )
+
     conn = connect_db()
     cursor = conn.cursor()
 
-    # Prüfen ob Fachrichtung von Ärzten verwendet wird
     cursor.execute("SELECT name FROM fachrichtungen WHERE id = ?", (fachrichtung_id,))
     fach_result = cursor.fetchone()
+    if not fach_result:
+        conn.close()
+        return jsonify({"success": False, "message": "Kategorie nicht gefunden"}), 404
 
-    if fach_result:
-        # Alle Ärzte finden, die diese Fachrichtung verwenden
-        cursor.execute("SELECT name FROM doctors WHERE LOWER(fachrichtung) = LOWER(?)", (fach_result[0],))
-        verwendende_aerzte = cursor.fetchall()
+    category_name = fach_result[0]
+    cursor.execute(
+        "SELECT id, name FROM doctors WHERE LOWER(fachrichtung) = LOWER(?) ORDER BY name",
+        (category_name,),
+    )
+    contacts = cursor.fetchall()
 
-        if verwendende_aerzte:
-            conn.close()
-            # Namen der Ärzte zusammenfassen
-            aerzte_namen = [arzt[0] for arzt in verwendende_aerzte]
-            if len(aerzte_namen) == 1:
-                message = f"Die Fachrichtung wird von {aerzte_namen[0]} verwendet. Löschen nicht möglich."
-            elif len(aerzte_namen) <= 3:
-                aerzte_liste = ", ".join(aerzte_namen)
-                message = (
-                    f"Die Fachrichtung wird von folgenden Ärzten verwendet: {aerzte_liste}. Löschen nicht möglich."
-                )
-            else:
-                erste_drei = ", ".join(aerzte_namen[:3])
-                weitere_anzahl = len(aerzte_namen) - 3
-                message = f"Die Fachrichtung wird von {len(aerzte_namen)} Ärzten verwendet: {erste_drei} und {weitere_anzahl} weitere. Löschen nicht möglich."
+    if contacts and not delete_contacts:
+        conn.close()
+        names = [row[1] for row in contacts]
+        preview = ", ".join(names[:5])
+        if len(names) > 5:
+            preview += f" und {len(names) - 5} weitere"
+        return jsonify(
+            {
+                "success": False,
+                "needs_confirm": True,
+                "contact_count": len(names),
+                "contacts": names[:20],
+                "message": (
+                    f"In der Kategorie „{category_name}“ sind {len(names)} Kontakt(e) "
+                    f"({preview}). Zum endgültigen Löschen von Kategorie und allen Kontakten bestätigen."
+                ),
+            }
+        )
 
-            return jsonify({"success": False, "message": message})
+    deleted_contacts = 0
+    if contacts and delete_contacts:
+        cursor.execute("DELETE FROM doctors WHERE LOWER(fachrichtung) = LOWER(?)", (category_name,))
+        deleted_contacts = cursor.rowcount if cursor.rowcount is not None else len(contacts)
 
     cursor.execute("DELETE FROM fachrichtungen WHERE id = ?", (fachrichtung_id,))
     conn.commit()
     conn.close()
     reload_fachrichtungen_from_db()
-    return jsonify({"success": True})
+    msg = "Kategorie gelöscht."
+    if deleted_contacts:
+        msg = f"Kategorie gelöscht und {deleted_contacts} Kontakt(e) entfernt."
+    return jsonify({"success": True, "deleted_contacts": deleted_contacts, "message": msg})
 
 
 @app.route("/add_category_inline", methods=["POST"])

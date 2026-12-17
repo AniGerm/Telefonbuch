@@ -67,14 +67,17 @@ document.addEventListener('DOMContentLoaded', function() {
         // Löschen
         else if (e.target.closest('.delete-fachrichtung')) {
             const fachrichtungName = row.querySelector('.fachrichtung-name').textContent;
-            showDeleteModal(fachrichtungId, fachrichtungName);
+            const btn = e.target.closest('.delete-fachrichtung');
+            const contactCount = Number(btn?.dataset.contactCount || 0);
+            showDeleteModal(fachrichtungId, fachrichtungName, contactCount);
         }
     });
     
     // Delete Modal Confirm
     document.getElementById('confirmDeleteFachrichtung').addEventListener('click', function() {
         const fachrichtungId = this.dataset.fachrichtungId;
-        deleteFachrichtung(fachrichtungId);
+        const deleteContacts = this.dataset.deleteContacts === '1';
+        deleteFachrichtung(fachrichtungId, deleteContacts);
     });
 });
 
@@ -157,25 +160,61 @@ function exitEditMode(row) {
     deleteBtn.style.display = 'inline-block';
 }
 
-function showDeleteModal(fachrichtungId, fachrichtungName) {
+function showDeleteModal(fachrichtungId, fachrichtungName, contactCount, contactNames) {
     document.getElementById('deleteFachrichtungName').textContent = fachrichtungName;
-    document.getElementById('confirmDeleteFachrichtung').dataset.fachrichtungId = fachrichtungId;
-    
+    const confirmBtn = document.getElementById('confirmDeleteFachrichtung');
+    confirmBtn.dataset.fachrichtungId = fachrichtungId;
+
+    const emptyHint = document.getElementById('deleteFachrichtungEmptyHint');
+    const contactsHint = document.getElementById('deleteFachrichtungContactsHint');
+    const countEl = document.getElementById('deleteFachrichtungContactCount');
+    const previewEl = document.getElementById('deleteFachrichtungContactPreview');
+    const count = Number(contactCount || 0);
+
+    if (count > 0) {
+        emptyHint.classList.add('d-none');
+        contactsHint.classList.remove('d-none');
+        countEl.textContent = String(count);
+        if (Array.isArray(contactNames) && contactNames.length) {
+            const shown = contactNames.slice(0, 8).join(', ');
+            previewEl.textContent = contactNames.length > 8
+                ? `${shown} …`
+                : shown;
+        } else {
+            previewEl.textContent = '';
+        }
+        confirmBtn.dataset.deleteContacts = '1';
+        confirmBtn.innerHTML = '<i class="fas fa-trash"></i> Kategorie und alle Kontakte löschen';
+    } else {
+        emptyHint.classList.remove('d-none');
+        contactsHint.classList.add('d-none');
+        confirmBtn.dataset.deleteContacts = '0';
+        confirmBtn.innerHTML = '<i class="fas fa-trash"></i> Löschen';
+    }
+
     const modal = new bootstrap.Modal(document.getElementById('deleteFachrichtungModal'));
     modal.show();
 }
 
-function deleteFachrichtung(fachrichtungId) {
+function deleteFachrichtung(fachrichtungId, deleteContacts) {
     fetch(`/delete_fachrichtung/${fachrichtungId}`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({delete_contacts: !!deleteContacts}),
     })
     .then(response => response.json())
     .then(data => {
+        if (data.needs_confirm) {
+            const name = document.getElementById('deleteFachrichtungName').textContent;
+            showDeleteModal(fachrichtungId, name, data.contact_count, data.contacts || []);
+            return;
+        }
+
         const modal = bootstrap.Modal.getInstance(document.getElementById('deleteFachrichtungModal'));
-        modal.hide();
-        
+        if (modal) modal.hide();
+
         if (data.success) {
-            showMessage('Fachrichtung erfolgreich gelöscht!', 'success');
+            showMessage(data.message || 'Kategorie erfolgreich gelöscht!', 'success');
             setTimeout(() => {
                 location.reload();
             }, 1000);
