@@ -295,11 +295,18 @@ def install_update() -> dict[str, Any]:
         if proc.returncode != 0:
             detail = (proc.stderr or proc.stdout or "").strip() or f"exit {proc.returncode}"
             low = detail.lower()
-            if "password is required" in low or "a password is required" in low or "no tty" in low:
+            if (
+                "password is required" in low
+                or "a password is required" in low
+                or "no tty" in low
+                or "root-gid" in low
+                or "wechsel zur root" in low
+                or "sudoers_audit" in low
+            ):
                 detail = (
-                    "sudo ohne Passwort fehlgeschlagen — /etc/sudoers.d/telefonbuch fehlt "
-                    "oder ist ungültig. Bitte einmal manuell installieren: "
-                    "sudo apt install -y ./Telefonbuch-*.deb"
+                    "sudo aus dem Dienst heraus blockiert (Capabilities/sudoers). "
+                    "Bitte einmal manuell installieren: sudo apt install -y ./Telefonbuch-*.deb "
+                    "(ab 1.0.11 ist CapabilityBoundingSet entfernt)."
                 )
             logger.error("Update-Install fehlgeschlagen: %s", detail)
             return _set_state(phase="error", error=f"Installation fehlgeschlagen: {detail}")

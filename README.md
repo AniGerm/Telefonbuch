@@ -8,7 +8,7 @@ Kontakte im Browser pflegen. Dieselbe SQLite-Datenbank wird als **LDAP-Verzeichn
 2. Installieren:
 
 ```bash
-sudo apt install -y ./Telefonbuch-1.0.10-amd64.deb
+sudo apt install -y ./Telefonbuch-1.0.11-amd64.deb
 # oder:
 sudo dpkg -i Telefonbuch-*-amd64.deb
 sudo apt-get install -f -y
